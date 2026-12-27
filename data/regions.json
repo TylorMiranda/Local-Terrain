@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "provinces": [
+    {
+      "id": "western",
+      "name": "Western Orogenic Belt",
+      "regions": [
+        {
+          "id": "karth_canyonlands",
+          "name": "Karth River Canyonlands",
+          "rock": "sedimentary",
+          "surface": "sharp horizontal strata, stepped",
+          "color": "layered tan and brown"
+        },
+        {
+          "id": "druadach_karst",
+          "name": "Druadach Karst Highlands",
+          "rock": "limestone",
+          "surface": "wind-scoured, pitted, solution grooves",
+          "color": "white-grey"
+        },
+        {
+          "id": "reach_badlands",
+          "name": "Reach Foothill Badlands",
+          "rock": "shale and sandstone",
+          "surface": "flaking ledges, scree",
+          "color": "dry brown and rust"
+        }
+      ]
+    },
+    {
+      "id": "central",
+      "name": "Central Metamorphic Shield & Basin",
+      "regions": [
+        {
+          "id": "whiterun_plain",
+          "name": "Whiterun Glaciofluvial Plain",
+          "rock": "metamorphic",
+          "surface": "rounded, ice-smoothed, foliated",
+          "color": "mid grey-brown"
+        },
+        {
+          "id": "redoran_escarpment",
+          "name": "Redoran-Border Escarpment",
+          "rock": "metamorphic",
+          "surface": "dark, fractured, upthrust blocks",
+          "color": "dark grey"
+        }
+      ]
+    },
+    {
+      "id": "southern",
+      "name": "Southern Thrust Belt & Highland Massif",
+      "regions": [
+        {
+          "id": "ilinalta_basin",
+          "name": "Ilinalta Glaciated Basin",
+          "rock": "glacial till and bedrock",
+          "surface": "low, rounded, water-worn",
+          "color": "damp grey, green tint"
+        },
+        {
+          "id": "jerall_piedmont",
+          "name": "Jerall Alluvial Piedmont",
+          "rock": "granite",
+          "surface": "rounded boulders, moss cover",
+          "color": "grey granite, green moss"
+        },
+        {
+          "id": "throat_nunatak",
+          "name": "Throat of the World Alpine Nunatak",
+          "rock": "crystalline",
+          "surface": "frost-shattered, knife-edged, vertical",
+          "color": "cold pale grey"
+        }
+      ]
+    },
+    {
+      "id": "eastern",
+      "name": "Eastern Rift Valley",
+      "regions": [
+        {
+          "id": "rift_graben",
+          "name": "Rift Graben Floor",
+          "rock": "sediment over bedrock",
+          "surface": "worn low outcrops",
+          "color": "dark, organic-stained"
+        },
+        {
+          "id": "velothi_scarp",
+          "name": "Velothi Fault-Scarp Wall",
+          "rock": "faulted bedrock",
+          "surface": "vertical fault facets, talus",
+          "color": "grey with strong mineral stains"
+        }
+      ]
+    },
+    {
+      "id": "eastmarch",
+      "name": "Eastmarch Geothermal Province",
+      "regions": [
+        {
+          "id": "aalto_travertine",
+          "name": "Aalto Travertine Terraces",
+          "rock": "travertine and sinter",
+          "surface": "stepped rims, rippled flowstone",
+          "color": "white and ochre"
+        },
+        {
+          "id": "yorgrim_basalt",
+          "name": "Yorgrim Basalt Badlands",
+          "rock": "basalt",
+          "surface": "cooled lava, vesicles, columns",
+          "color": "near black, sulfur yellow crust"
+        }
+      ]
+    },
+    {
+      "id": "northern",
+      "name": "Northern Glaciated Coast & Karst Lowlands",
+      "regions": [
+        {
+          "id": "haafingar_coast",
+          "name": "Haafingar Wave-Cut Arch & Sea Stacks",
+          "rock": "limestone",
+          "surface": "undercut, wave-worn, pitted",
+          "color": "pale grey, dark tide line"
+        },
+        {
+          "id": "hjaalmarch_delta",
+          "name": "Hjaalmarch Estuarine Delta",
+          "rock": "silt-coated rock",
+          "surface": "soft, low, waterlogged",
+          "color": "dark, peat-stained"
+        },
+        {
+          "id": "winterhold_shelf",
+          "name": "Winterhold Sea-Cliff & Pack-Ice Shelf",
+          "rock": "cliff bedrock and ice",
+          "surface": "collapsing vertical faces, ice glaze",
+          "color": "blue-grey"
+        }
+      ]
+    }
+  ],
+  "unassigned_areas": [
+    "The Pale (Dawnstar and inland snowfields)",
+    "Solstheim",
+    "Forgotten Vale"
+  ],
+  "underground": {
+    "rule": "interior inherits the region above its exterior entrance",
+    "blackreach": "split by the region above each part"
+  },
+  "prototype": [
+    "aalto_travertine",
+    "yorgrim_basalt"
+  ]
+}

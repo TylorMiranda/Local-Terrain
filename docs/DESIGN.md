@@ -1,0 +1,51 @@
+# Local Terrain design
+
+Nothing here is tested in game yet. `data/regions.json` is the machine-readable region list.
+
+## Regions
+
+| Province | Region | Rock | Surface | Color |
+|---|---|---|---|---|
+| Western Orogenic Belt | Karth River Canyonlands | sedimentary | sharp horizontal strata, stepped | layered tan and brown |
+| Western Orogenic Belt | Druadach Karst Highlands | limestone | wind-scoured, pitted, solution grooves | white-grey |
+| Western Orogenic Belt | Reach Foothill Badlands | shale and sandstone | flaking ledges, scree | dry brown and rust |
+| Central Metamorphic Shield & Basin | Whiterun Glaciofluvial Plain | metamorphic | rounded, ice-smoothed, foliated | mid grey-brown |
+| Central Metamorphic Shield & Basin | Redoran-Border Escarpment | metamorphic | dark, fractured, upthrust blocks | dark grey |
+| Southern Thrust Belt & Highland Massif | Ilinalta Glaciated Basin | glacial till and bedrock | low, rounded, water-worn | damp grey, green tint |
+| Southern Thrust Belt & Highland Massif | Jerall Alluvial Piedmont | granite | rounded boulders, moss cover | grey granite, green moss |
+| Southern Thrust Belt & Highland Massif | Throat of the World Alpine Nunatak | crystalline | frost-shattered, knife-edged, vertical | cold pale grey |
+| Eastern Rift Valley | Rift Graben Floor | sediment over bedrock | worn low outcrops | dark, organic-stained |
+| Eastern Rift Valley | Velothi Fault-Scarp Wall | faulted bedrock | vertical fault facets, talus | grey with strong mineral stains |
+| Eastmarch Geothermal Province | Aalto Travertine Terraces | travertine and sinter | stepped rims, rippled flowstone | white and ochre |
+| Eastmarch Geothermal Province | Yorgrim Basalt Badlands | basalt | cooled lava, vesicles, columns | near black, sulfur yellow crust |
+| Northern Glaciated Coast & Karst Lowlands | Haafingar Wave-Cut Arch & Sea Stacks | limestone | undercut, wave-worn, pitted | pale grey, dark tide line |
+| Northern Glaciated Coast & Karst Lowlands | Hjaalmarch Estuarine Delta | silt-coated rock | soft, low, waterlogged | dark, peat-stained |
+| Northern Glaciated Coast & Karst Lowlands | Winterhold Sea-Cliff & Pack-Ice Shelf | cliff bedrock and ice | collapsing vertical faces, ice glaze | blue-grey |
+
+Not assigned to a region yet: The Pale (Dawnstar and inland snowfields), Solstheim, Forgotten Vale.
+
+## Scope
+
+Textures and parallax only. Parallax adds surface depth (strata, cracks, terrace rims). It does not change an object's outline, so new arches, spires or sea stacks would need new meshes.
+
+## Blending between regions
+
+1. **Weight map.** Every point in the world gets a weight for each nearby region. Weights change gradually across a wide band and always add up to 1.
+2. **Natural borders.** Borders follow rivers, ridgelines and valley floors, with noise so they never run along cell edges.
+3. **Rock and mountain objects.** The target is a per-pixel blend in the shader: an object in a band samples both regions' materials, mixed by the weight map at that pixel. Height maps decide which material shows first, so one rock appears to break through the other. This needs custom Open Shaders code and is unproven.
+4. **Fallback without the shader.** Objects in a band are assigned to either region at random, with odds set by the weight map. Softer than a hard border, but each object is still one material.
+5. **Ground.** Skyrim's landscape already blends texture layers. It is only touched if ground textures join the scope.
+6. **Distance.** LOD textures use the same weight map.
+
+## Underground
+
+- Each cave takes the region above its exterior entrance, looked up through its load door.
+- Caves with entrances in two regions blend between them.
+- Blackreach is split by the region above each part, with the same blending. Its limestone chamber look stays as the base.
+
+## Build order
+
+1. Region weight map from the game's cell and height data.
+2. Prototype: Aalto Travertine Terraces next to Yorgrim Basalt Badlands. White against near black is the hardest blend in the list.
+3. LOD for the prototype.
+4. Remaining regions, then underground.
