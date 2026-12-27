@@ -10,3 +10,4 @@
 *.bsa
 /source/
 /build/
+__pycache__/
