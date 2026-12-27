@@ -139,15 +139,58 @@
           "rock": "cliff bedrock and ice",
           "surface": "collapsing vertical faces, ice glaze",
           "color": "blue-grey"
+        },
+        {
+          "id": "pale_moraine",
+          "name": "Pale Moraine Snowfields",
+          "rock": "glacial till and erratics",
+          "surface": "ice-scratched mixed boulders, gravel ridges",
+          "color": "mixed grey, frost-dusted"
+        },
+        {
+          "id": "dawnstar_orebelt",
+          "name": "Dawnstar Ore-Belt Headland",
+          "rock": "mineralized schist",
+          "surface": "thin folded layers, quartz veins, wave-worn base",
+          "color": "dark grey, iron rust streaks, silvery veins"
+        }
+      ]
+    },
+    {
+      "id": "solstheim",
+      "name": "Solstheim Volcanic Arc",
+      "regions": [
+        {
+          "id": "solstheim_ashlands",
+          "name": "Solstheim Ashfall Lowlands",
+          "rock": "volcanic tuff",
+          "surface": "soft, wind-carved, ash packed in cracks",
+          "color": "charcoal and warm ash grey"
+        },
+        {
+          "id": "moesring_range",
+          "name": "Moesring Glaciated Range",
+          "rock": "andesite",
+          "surface": "blocky joints, ice-plucked faces",
+          "color": "blue-black with rime ice"
+        }
+      ]
+    },
+    {
+      "id": "forgotten_vale",
+      "name": "Forgotten Vale Enclave",
+      "regions": [
+        {
+          "id": "vale_glacial_trough",
+          "name": "Forgotten Vale Glacial Trough",
+          "rock": "banded gneiss",
+          "surface": "ice-polished walls, wavy bands, meltwater grooves",
+          "color": "pale grey and white bands, blue cast"
         }
       ]
     }
   ],
-  "unassigned_areas": [
-    "The Pale (Dawnstar and inland snowfields)",
-    "Solstheim",
-    "Forgotten Vale"
-  ],
+  "scope": "textures_only",
   "underground": {
     "rule": "interior inherits the region above its exterior entrance",
     "blackreach": "split by the region above each part"

@@ -21,12 +21,17 @@ Nothing here is tested in game yet. `data/regions.json` is the machine-readable 
 | Northern Glaciated Coast & Karst Lowlands | Haafingar Wave-Cut Arch & Sea Stacks | limestone | undercut, wave-worn, pitted | pale grey, dark tide line |
 | Northern Glaciated Coast & Karst Lowlands | Hjaalmarch Estuarine Delta | silt-coated rock | soft, low, waterlogged | dark, peat-stained |
 | Northern Glaciated Coast & Karst Lowlands | Winterhold Sea-Cliff & Pack-Ice Shelf | cliff bedrock and ice | collapsing vertical faces, ice glaze | blue-grey |
+| Northern Glaciated Coast & Karst Lowlands | Pale Moraine Snowfields | glacial till and erratics | ice-scratched mixed boulders, gravel ridges | mixed grey, frost-dusted |
+| Northern Glaciated Coast & Karst Lowlands | Dawnstar Ore-Belt Headland | mineralized schist | thin folded layers, quartz veins, wave-worn base | dark grey, iron rust streaks, silvery veins |
+| Solstheim Volcanic Arc | Solstheim Ashfall Lowlands | volcanic tuff | soft, wind-carved, ash packed in cracks | charcoal and warm ash grey |
+| Solstheim Volcanic Arc | Moesring Glaciated Range | andesite | blocky joints, ice-plucked faces | blue-black with rime ice |
+| Forgotten Vale Enclave | Forgotten Vale Glacial Trough | banded gneiss | ice-polished walls, wavy bands, meltwater grooves | pale grey and white bands, blue cast |
 
-Not assigned to a region yet: The Pale (Dawnstar and inland snowfields), Solstheim, Forgotten Vale.
+Solstheim and the Forgotten Vale are separate worldspaces. They blend within themselves, not into mainland regions.
 
 ## Scope
 
-Textures and parallax only. Parallax adds surface depth (strata, cracks, terrace rims). It does not change an object's outline, so new arches, spires or sea stacks would need new meshes.
+Textures and parallax only (decided 2026-12-26). Parallax adds surface depth (strata, cracks, terrace rims). It does not change an object's outline, so new arches, spires or sea stacks would need new meshes.
 
 ## Blending between regions
 
