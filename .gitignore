@@ -1,0 +1,12 @@
+# Textures and archives ship in releases, not in git
+*.dds
+*.tga
+*.tif
+*.tiff
+*.exr
+*.png
+*.7z
+*.zip
+*.bsa
+/source/
+/build/
