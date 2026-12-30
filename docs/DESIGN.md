@@ -55,6 +55,14 @@ Textures and parallax only (decided 2026-12-26). Parallax adds surface depth (st
 - `data/map/cells.csv`: region mix per cell, for assigning objects in the plugin.
 - `viewer/`: 3D map. Run `build_regions.py --viewer DIR`, then `export_viewer.py DIR`. `pack_preview.py OUT_DIR three.min.js` packs it into one offline HTML file plus a flat picture.
 
+## Stone
+
+`tools/build_textures.py` downloads one scan per region and grades it (tone ramp plus stain, moss, frost, vein and bedding layers). No two regions share a scan. Output per region: color, normal with gloss, height, all 8K.
+
+`tools/pack_stone_preview.py` wraps the stone on Skyrim's own mountain meshes, at the game's own texture scale, in an offline 3D page (`stone/index.html`). It reads the meshes from your own `Skyrim - Meshes1.bsa`. Its output contains Bethesda geometry, so it is never committed or uploaded.
+
+Known limit: the mountain meshes turn the texture to follow each face. Level bedding (Karth, Forgotten Vale) runs level on steep walls but tilts on slopes and some faces.
+
 ## Underground
 
 - Each cave takes the region above its exterior entrance, looked up through its load door.
