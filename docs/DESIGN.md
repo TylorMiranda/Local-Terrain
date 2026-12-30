@@ -44,14 +44,16 @@ Textures and parallax only (decided 2026-12-26). Parallax adds surface depth (st
 
 ## Region map
 
-`tools/map/build_regions.py` builds it from two files already in a DynDOLOD + Open Shaders setup: `Occlusion.esp` (each cell's 32 x 32 max-height grid, 128 units per step, mountains included) and the Open Shaders terrain height maps (coarse, used only outside the playable area).
+`tools/map/build_regions.py` builds it from the game's own land: ground heights in the LAND records (Skyrim.esm and the DLC masters) and each cell's max-height grid in `Occlusion.esp` (DynDOLOD output, mountains included). Those files are never stored in this repo.
 
-- Each region has a hand-placed core. Borders between cores settle on ridges, rivers and cliff bases.
-- A border fades over about 2.6 cells (150 m). `BAND` sets the width.
+- Borders are geologic. They come from elevation, slope, relief and river drainage, not holds or place names. The terrain itself is not changed.
+- Each region has hand-placed cores on its landforms. Borders between cores settle on ridges, gorges, cliff bases and breaks in slope.
+- Blend width is set border by border, from how sharp the ground is there and how the two rocks meet (fault, river cut, mountain foot, mineral crust, loose cover). It runs from 35 to 290 m and varies along each border. On stepped borders it sits downhill.
+- `data/map/borders.json`: every border with its contact type, length, slope, step height and blend width (narrow, typical, wide).
 - `data/map/<world>_index.png`: region ids of the four strongest regions per pixel, 255 = none. Read with point sampling. Ids follow `map.json`.
 - `data/map/<world>_weight.png`: their weights, always summing to 255. 8 pixels per cell, north up.
 - `data/map/cells.csv`: region mix per cell, for assigning objects in the plugin.
-- `viewer/`: 3D map. Run `build_regions.py --viewer DIR`, then `export_viewer.py DIR`.
+- `viewer/`: 3D map. Run `build_regions.py --viewer DIR`, then `export_viewer.py DIR`. `pack_preview.py OUT_DIR three.min.js` packs it into one offline HTML file plus a flat picture.
 
 ## Underground
 

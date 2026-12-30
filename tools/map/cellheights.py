@@ -27,3 +27,24 @@ def read(path,worlds):
                     out[w][struct.unpack_from("<ii",r[b"XCLC"])]=(g,ed)
             p+=24+n
     walk(24+struct.unpack_from("<I",b,4)[0],len(b),""); return out
+
+def ground(path,worlds):
+    """True ground from LAND records -> {world: {(x,y): 32x32 south->north, game units}}"""
+    b=open(path,"rb").read(); out={w:{} for w in worlds}; cur=[None]
+    def walk(p,e,w):
+        while p<e:
+            t=b[p:p+4]; n=struct.unpack_from("<I",b,p+4)[0]
+            if t==b"GRUP":
+                if struct.unpack_from("<i",b,p+12)[0]!=0 or b[p+8:p+12]==b"WRLD": walk(p+24,p+n,w)
+                p+=n; continue
+            if t in(b"WRLD",b"CELL",b"LAND"):
+                d=b[p+24:p+24+n]
+                if struct.unpack_from("<I",b,p+8)[0]&0x40000: d=zlib.decompress(d[4:])
+                r=dict(subrecords(d))
+                if t==b"WRLD": w=r.get(b"EDID",b"").rstrip(b"\0").decode("cp1252")
+                elif t==b"CELL": cur[0]=struct.unpack_from("<ii",r[b"XCLC"]) if b"XCLC" in r else None
+                elif w in out and cur[0] is not None and b"VHGT" in r:
+                    v=r[b"VHGT"]; a=np.frombuffer(v[4:4+1089],np.int8).reshape(33,33).astype(np.float32)
+                    a[:,0]=np.cumsum(a[:,0])+struct.unpack_from("<f",v)[0]; out[w][cur[0]]=(np.cumsum(a,1)*8)[:32,:32]
+            p+=24+n
+    walk(24+struct.unpack_from("<I",b,4)[0],len(b),""); return out

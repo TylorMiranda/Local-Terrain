@@ -12,7 +12,7 @@ for w,(x0,y0,x1,y1) in crop.items():
     cv2.imwrite(O+short[w]+"_height.png",np.dstack([np.zeros_like(u,np.uint8),(u&255).astype(np.uint8),(u>>8).astype(np.uint8)]))   # R=high byte, G=low byte
     s=16 if w=="Tamriel" else 32; gx=cv2.Sobel(z,cv2.CV_32F,1,0)/8/128; gy=cv2.Sobel(z,cv2.CV_32F,0,1)/8/128
     l=np.clip((gx*.55+gy*.55+.8)/np.sqrt(gx*gx+gy*gy+1),.12,1.25)/1.25; l*=.45+.55*cv2.GaussianBlur(ok,(0,0),20)
-    sm=cv2.resize(l.astype(np.float32),(W*s,H*s),interpolation=cv2.INTER_AREA); ms=cv2.resize((z<=(sea if sea is not None else -1e9)+40).astype(np.float32),(W*s,H*s),interpolation=cv2.INTER_AREA)
+    sm=cv2.resize(l.astype(np.float32),(W*s,H*s),interpolation=cv2.INTER_AREA); ms=cv2.resize((z<=(sea if sea is not None else -1e9)+200).astype(np.float32),(W*s,H*s),interpolation=cv2.INTER_AREA)
     cv2.imwrite(O+short[w]+"_shade.jpg",np.dstack([np.zeros_like(sm),ms*255,sm*255]).clip(0,255).astype(np.uint8),[1,88])    # R=light, G=sea
     for k in("index","weight"):
         a=c(cv2.imread(D+f"{w}_{k}.png",-1),8)
@@ -26,4 +26,6 @@ for r,t in(("aalto_travertine","a"),("yorgrim_basalt","y")):
     if os.path.exists(p): cv2.imwrite(O+f"tile_{t}.jpg",cv2.resize(cv2.imread(p),(512,512),interpolation=cv2.INTER_AREA),[1,85])
 reg=json.load(open(R+"/data/regions.json"))["provinces"]
 out["regions"]=[dict(r,province=p["name"]) for p in reg for r in p["regions"]]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from build_regions import CONTACT
+out["borders"]={short[w]:b for w,b in json.load(open(D+"borders.json")).items()}; out["contacts"]={k:v[1][0].upper()+v[1][1:] for k,v in CONTACT.items()}
 json.dump(out,open(O+"map.json","w"))

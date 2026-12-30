@@ -1,0 +1,553 @@
+{
+ "Tamriel": [
+  {
+   "a": "karth_canyonlands",
+   "b": "druadach_karst",
+   "contact": "incision",
+   "length_m": 3316,
+   "slope": 32.2,
+   "step_m": 59,
+   "width_m": [
+    38,
+    59,
+    86
+   ]
+  },
+  {
+   "a": "karth_canyonlands",
+   "b": "reach_badlands",
+   "contact": "incision",
+   "length_m": 2500,
+   "slope": 24.6,
+   "step_m": 54,
+   "width_m": [
+    62,
+    73,
+    93
+   ]
+  },
+  {
+   "a": "karth_canyonlands",
+   "b": "whiterun_plain",
+   "contact": "incision",
+   "length_m": 691,
+   "slope": 25.2,
+   "step_m": 33,
+   "width_m": [
+    59,
+    84,
+    134
+   ]
+  },
+  {
+   "a": "karth_canyonlands",
+   "b": "redoran_escarpment",
+   "contact": "incision",
+   "length_m": 2489,
+   "slope": 31.7,
+   "step_m": 45,
+   "width_m": [
+    38,
+    67,
+    102
+   ]
+  },
+  {
+   "a": "karth_canyonlands",
+   "b": "haafingar_coast",
+   "contact": "incision",
+   "length_m": 808,
+   "slope": 27.4,
+   "step_m": 24,
+   "width_m": [
+    62,
+    67,
+    87
+   ]
+  },
+  {
+   "a": "karth_canyonlands",
+   "b": "hjaalmarch_delta",
+   "contact": "incision",
+   "length_m": 998,
+   "slope": 32.6,
+   "step_m": 33,
+   "width_m": [
+    61,
+    67,
+    80
+   ]
+  },
+  {
+   "a": "druadach_karst",
+   "b": "reach_badlands",
+   "contact": "foot",
+   "length_m": 1539,
+   "slope": 34.7,
+   "step_m": 67,
+   "width_m": [
+    56,
+    74,
+    137
+   ]
+  },
+  {
+   "a": "druadach_karst",
+   "b": "haafingar_coast",
+   "contact": "foot",
+   "length_m": 4003,
+   "slope": 28.4,
+   "step_m": 18,
+   "width_m": [
+    60,
+    105,
+    178
+   ]
+  },
+  {
+   "a": "reach_badlands",
+   "b": "whiterun_plain",
+   "contact": "foot",
+   "length_m": 219,
+   "slope": 38.7,
+   "step_m": 42,
+   "width_m": [
+    68,
+    76,
+    112
+   ]
+  },
+  {
+   "a": "reach_badlands",
+   "b": "ilinalta_basin",
+   "contact": "foot",
+   "length_m": 1100,
+   "slope": 22.1,
+   "step_m": 16,
+   "width_m": [
+    71,
+    126,
+    187
+   ]
+  },
+  {
+   "a": "reach_badlands",
+   "b": "jerall_piedmont",
+   "contact": "foot",
+   "length_m": 4420,
+   "slope": 34.2,
+   "step_m": 37,
+   "width_m": [
+    60,
+    87,
+    128
+   ]
+  },
+  {
+   "a": "whiterun_plain",
+   "b": "redoran_escarpment",
+   "contact": "foot",
+   "length_m": 3652,
+   "slope": 23.4,
+   "step_m": 24,
+   "width_m": [
+    86,
+    132,
+    187
+   ]
+  },
+  {
+   "a": "whiterun_plain",
+   "b": "ilinalta_basin",
+   "contact": "deposit",
+   "length_m": 446,
+   "slope": 42.8,
+   "step_m": 78,
+   "width_m": [
+    102,
+    107,
+    116
+   ]
+  },
+  {
+   "a": "whiterun_plain",
+   "b": "throat_nunatak",
+   "contact": "foot",
+   "length_m": 2252,
+   "slope": 17.7,
+   "step_m": 79,
+   "width_m": [
+    62,
+    117,
+    162
+   ]
+  },
+  {
+   "a": "whiterun_plain",
+   "b": "yorgrim_basalt",
+   "contact": "foot",
+   "length_m": 424,
+   "slope": 9.8,
+   "step_m": 18,
+   "width_m": [
+    170,
+    183,
+    213
+   ]
+  },
+  {
+   "a": "whiterun_plain",
+   "b": "pale_moraine",
+   "contact": "deposit",
+   "length_m": 716,
+   "slope": 15.6,
+   "step_m": 34,
+   "width_m": [
+    270,
+    292,
+    292
+   ]
+  },
+  {
+   "a": "redoran_escarpment",
+   "b": "hjaalmarch_delta",
+   "contact": "foot",
+   "length_m": 1893,
+   "slope": 8.6,
+   "step_m": 41,
+   "width_m": [
+    129,
+    153,
+    182
+   ]
+  },
+  {
+   "a": "redoran_escarpment",
+   "b": "pale_moraine",
+   "contact": "foot",
+   "length_m": 1279,
+   "slope": 24.8,
+   "step_m": 71,
+   "width_m": [
+    71,
+    127,
+    210
+   ]
+  },
+  {
+   "a": "redoran_escarpment",
+   "b": "dawnstar_orebelt",
+   "contact": "foot",
+   "length_m": 599,
+   "slope": 42.1,
+   "step_m": 87,
+   "width_m": [
+    56,
+    60,
+    72
+   ]
+  },
+  {
+   "a": "ilinalta_basin",
+   "b": "jerall_piedmont",
+   "contact": "foot",
+   "length_m": 2252,
+   "slope": 19.6,
+   "step_m": 46,
+   "width_m": [
+    84,
+    120,
+    157
+   ]
+  },
+  {
+   "a": "ilinalta_basin",
+   "b": "throat_nunatak",
+   "contact": "foot",
+   "length_m": 2281,
+   "slope": 34.7,
+   "step_m": 36,
+   "width_m": [
+    59,
+    76,
+    95
+   ]
+  },
+  {
+   "a": "jerall_piedmont",
+   "b": "throat_nunatak",
+   "contact": "foot",
+   "length_m": 943,
+   "slope": 28.2,
+   "step_m": 25,
+   "width_m": [
+    71,
+    87,
+    133
+   ]
+  },
+  {
+   "a": "jerall_piedmont",
+   "b": "rift_graben",
+   "contact": "foot",
+   "length_m": 3005,
+   "slope": 46.3,
+   "step_m": 108,
+   "width_m": [
+    52,
+    62,
+    79
+   ]
+  },
+  {
+   "a": "jerall_piedmont",
+   "b": "velothi_scarp",
+   "contact": "fault",
+   "length_m": 2025,
+   "slope": 47.1,
+   "step_m": 49,
+   "width_m": [
+    35,
+    35,
+    57
+   ]
+  },
+  {
+   "a": "throat_nunatak",
+   "b": "rift_graben",
+   "contact": "foot",
+   "length_m": 1473,
+   "slope": 27.2,
+   "step_m": 23,
+   "width_m": [
+    71,
+    92,
+    147
+   ]
+  },
+  {
+   "a": "throat_nunatak",
+   "b": "velothi_scarp",
+   "contact": "fault",
+   "length_m": 650,
+   "slope": 41.0,
+   "step_m": 29,
+   "width_m": [
+    38,
+    40,
+    51
+   ]
+  },
+  {
+   "a": "throat_nunatak",
+   "b": "aalto_travertine",
+   "contact": "spring",
+   "length_m": 460,
+   "slope": 19.6,
+   "step_m": 83,
+   "width_m": [
+    76,
+    128,
+    168
+   ]
+  },
+  {
+   "a": "throat_nunatak",
+   "b": "yorgrim_basalt",
+   "contact": "foot",
+   "length_m": 1009,
+   "slope": 22.7,
+   "step_m": 2,
+   "width_m": [
+    68,
+    113,
+    155
+   ]
+  },
+  {
+   "a": "rift_graben",
+   "b": "velothi_scarp",
+   "contact": "fault",
+   "length_m": 5188,
+   "slope": 39.9,
+   "step_m": 14,
+   "width_m": [
+    35,
+    40,
+    67
+   ]
+  },
+  {
+   "a": "velothi_scarp",
+   "b": "aalto_travertine",
+   "contact": "fault",
+   "length_m": 2742,
+   "slope": 23.1,
+   "step_m": 94,
+   "width_m": [
+    37,
+    68,
+    89
+   ]
+  },
+  {
+   "a": "velothi_scarp",
+   "b": "winterhold_shelf",
+   "contact": "fault",
+   "length_m": 1817,
+   "slope": 19.9,
+   "step_m": 23,
+   "width_m": [
+    55,
+    87,
+    138
+   ]
+  },
+  {
+   "a": "aalto_travertine",
+   "b": "yorgrim_basalt",
+   "contact": "spring",
+   "length_m": 1319,
+   "slope": 22.8,
+   "step_m": 38,
+   "width_m": [
+    140,
+    167,
+    208
+   ]
+  },
+  {
+   "a": "aalto_travertine",
+   "b": "winterhold_shelf",
+   "contact": "spring",
+   "length_m": 354,
+   "slope": 18.1,
+   "step_m": 17,
+   "width_m": [
+    153,
+    176,
+    233
+   ]
+  },
+  {
+   "a": "yorgrim_basalt",
+   "b": "winterhold_shelf",
+   "contact": "foot",
+   "length_m": 431,
+   "slope": 26.0,
+   "step_m": 36,
+   "width_m": [
+    110,
+    118,
+    141
+   ]
+  },
+  {
+   "a": "yorgrim_basalt",
+   "b": "pale_moraine",
+   "contact": "foot",
+   "length_m": 1257,
+   "slope": 13.2,
+   "step_m": 37,
+   "width_m": [
+    134,
+    154,
+    177
+   ]
+  },
+  {
+   "a": "haafingar_coast",
+   "b": "hjaalmarch_delta",
+   "contact": "foot",
+   "length_m": 826,
+   "slope": 12.6,
+   "step_m": 20,
+   "width_m": [
+    117,
+    156,
+    228
+   ]
+  },
+  {
+   "a": "haafingar_coast",
+   "b": "dawnstar_orebelt",
+   "contact": "foot",
+   "length_m": 84,
+   "slope": 5.3,
+   "step_m": 3,
+   "width_m": [
+    169,
+    196,
+    230
+   ]
+  },
+  {
+   "a": "hjaalmarch_delta",
+   "b": "dawnstar_orebelt",
+   "contact": "deposit",
+   "length_m": 1568,
+   "slope": 8.7,
+   "step_m": 21,
+   "width_m": [
+    199,
+    265,
+    292
+   ]
+  },
+  {
+   "a": "winterhold_shelf",
+   "b": "pale_moraine",
+   "contact": "foot",
+   "length_m": 2029,
+   "slope": 34.5,
+   "step_m": 63,
+   "width_m": [
+    55,
+    84,
+    114
+   ]
+  },
+  {
+   "a": "winterhold_shelf",
+   "b": "dawnstar_orebelt",
+   "contact": "foot",
+   "length_m": 1634,
+   "slope": 21.4,
+   "step_m": 31,
+   "width_m": [
+    76,
+    137,
+    214
+   ]
+  },
+  {
+   "a": "pale_moraine",
+   "b": "dawnstar_orebelt",
+   "contact": "deposit",
+   "length_m": 541,
+   "slope": 13.2,
+   "step_m": 18,
+   "width_m": [
+    100,
+    285,
+    292
+   ]
+  }
+ ],
+ "DLC2SolstheimWorld": [
+  {
+   "a": "solstheim_ashlands",
+   "b": "moesring_range",
+   "contact": "foot",
+   "length_m": 1853,
+   "slope": 24.2,
+   "step_m": 18,
+   "width_m": [
+    65,
+    94,
+    148
+   ]
+  }
+ ],
+ "DLC01FalmerValley": []
+}

@@ -31,7 +31,7 @@ input{accent-color:var(--hot);width:18px;height:18px;margin:0}
 aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
 aside h2{font-size:18px;font-weight:600;margin:0 0 6px;line-height:1.2}aside p{margin:0 0 8px}
 #spot{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--line);min-height:190px}.dim{color:var(--dim);font-size:15px}
-.mix{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px;margin:8px 0}.mix i{grid-column:1/-1;height:8px;display:block;margin-bottom:6px}
+.mix{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px;margin:8px 0}.mix small{grid-column:1/-1;margin:-4px 0 8px;font-size:14px}.mix i{grid-column:1/-1;height:8px;display:block;margin-bottom:6px}
 #list button{width:100%;border:0;justify-content:flex-start;text-align:left;padding:4px 6px;line-height:1.2;font-size:15px}#list b{flex:none;width:16px;height:16px}
 #list h3{font-size:14px;font-weight:500;color:var(--dim);margin:12px 0 2px}
 @media(max-width:760px){main{grid-template:auto minmax(0,1fr) 34%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}header{padding:6px 10px;gap:6px}h1{width:100%;font-size:20px}button,label.chk{padding:0 10px;font-size:15px}#hint{display:none}#spot{min-height:0}#tags span{font-size:13px;width:100px;margin-left:-50px}}
@@ -83,13 +83,14 @@ function list(){const L=$('list');L.textContent='';$('tags').textContent='';tags
   if(r.province!=prov){prov=r.province;L.append(el('h3','',prov))}
   const b=el('button'),s=el('b');s.style.background=C[r.id][0];b.append(s,el('span','',r.name));b.onclick=()=>{Object.assign(T,{x:bx,z:bz,y:hAt(bx,bz),r:W.w*.22});info(bx,bz)};L.append(b);
   const e=el('span','',r.name);$('tags').append(e);tags.push({x:bx,z:bz,y:hAt(bx,bz)+.6,e})})}
-function info(x,z){spot.textContent='';if(x==null){pin.visible=false;spot.append(el('h2','','20 stone regions, 150 m blends'),el('p','dim','Borders follow ridges, rivers and cliff bases in the game’s own height data. White stripes mark where two stones mix. Click the map or pick a region.'));return}
+function info(x,z){spot.textContent='';if(x==null){pin.visible=false;spot.append(el('h2','','20 regions drawn from the landforms'),el('p','dim','Borders follow mountain feet, canyon rims, cliffs and valleys. White stripes show how far two stones mix: 35 m at a cliff, up to 290 m on open ground. Pick a region to see each of its borders.'));return}
  document.querySelector('aside').scrollTop=0;pin.position.set(x,hAt(x,z),z);pin.visible=true;dirty=1;const i=((Math.min(W.I.height-1,z*8|0))*W.I.width+Math.min(W.I.width-1,x*8|0))*4,mix=[0,1,2].map(c=>[R[W.I.data[i+c]],W.Q.data[i+c]/255]).filter(q=>q[0]&&q[1]>.01),r=mix[0][0],cx=W.m.cells[0]+(x|0),cy=W.m.cells[3]-(z|0);
  let near='',bd=9;for(const k in W.m.names){const[a,b]=k.split(',').map(Number),d=Math.hypot(a-cx,b-cy);if(d<bd&&!/^POI|^Wild|DLC\dPOI/.test(W.m.names[k])){bd=d;near=W.m.names[k]}}
  near=near.replace(/^DLC0?[12]|^cc[A-Z0-9]+/,'').replace(/(Exterior|Exteior|Ext)?\d*$/,'').replace(/([a-z])([A-Z])/g,'$1 $2');
  const cap=t=>t[0].toUpperCase()+t.slice(1);spot.append(el('h2','',r.name),el('p','',cap(r.rock)+': '+r.surface+'. '+cap(r.color)+'.'));
  if(mix.length>1){const g=el('div','mix');for(const[q,v]of mix){const b=el('i');b.style.cssText=`background:${C[q.id][0]};width:${v*100}%`;g.append(el('span','',q.name),el('span','',Math.round(v*100)+'%'),b)}spot.append(el('p','dim','Blend zone'),g)}
- spot.append(el('p','dim',`Cell ${cx}, ${cy}`+(near?`. Near ${near}`:'')))}
+ spot.append(el('p','dim',`Cell ${cx}, ${cy}`+(near?`. Near ${near}`:'')));
+ const B=(M.borders[wname]||[]).filter(q=>q.a==r.id||q.b==r.id).sort((a,b)=>a.width_m[1]-b.width_m[1]);if(B.length){const g=el('div','mix');for(const q of B){const o=R.find(z=>z.id==(q.a==r.id?q.b:q.a)),b=el('i');b.style.cssText=`background:${C[o.id][0]};width:${q.width_m[1]/2.92}%`;b.title=M.contacts[q.contact];g.append(el('span','',o.name),el('span','',q.width_m[1]+' m'),b,el('small','dim',M.contacts[q.contact]))}spot.append(el('p','dim','Typical blend width at each border'),g)}}
 const P=new Map;let moved=0,last=null;
 const pan=(dx,dy)=>{const k=T.r/view.clientHeight*.9,c=Math.cos(T.a),s=Math.sin(T.a);T.x-=(dx*c+dy*s*1.2)*k;T.z-=(-dx*s+dy*c*1.2)*k;T.y+=(hAt(Math.min(W.w,Math.max(0,T.x)),Math.min(W.d,Math.max(0,T.z)))-T.y)*.15};
 view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)moved=0;last=null};
