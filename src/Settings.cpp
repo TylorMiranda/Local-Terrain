@@ -52,7 +52,7 @@ void Settings::Load()
 		} else if (key == "sstonetextures") {
 			stone.clear();
 			for (std::size_t p = 0; p <= value.size();) {
-				const auto c = std::min(value.find(',', p), value.size());
+				const auto c = (std::min)(value.find(',', p), value.size());
 				if (auto name = Clean(value.substr(p, c - p)); !name.empty()) {
 					stone.push_back(std::move(name));
 				}
