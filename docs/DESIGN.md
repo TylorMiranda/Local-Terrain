@@ -42,6 +42,17 @@ Textures and parallax only (decided 2026-12-26). Parallax adds surface depth (st
 5. **Ground.** Skyrim's landscape already blends texture layers. It is only touched if ground textures join the scope.
 6. **Distance.** LOD textures use the same weight map.
 
+## Region map
+
+`tools/map/build_regions.py` builds it from two files already in a DynDOLOD + Open Shaders setup: `Occlusion.esp` (each cell's 32 x 32 max-height grid, 128 units per step, mountains included) and the Open Shaders terrain height maps (coarse, used only outside the playable area).
+
+- Each region has a hand-placed core. Borders between cores settle on ridges, rivers and cliff bases.
+- A border fades over about 2.6 cells (150 m). `BAND` sets the width.
+- `data/map/<world>_index.png`: region ids of the four strongest regions per pixel, 255 = none. Read with point sampling. Ids follow `map.json`.
+- `data/map/<world>_weight.png`: their weights, always summing to 255. 8 pixels per cell, north up.
+- `data/map/cells.csv`: region mix per cell, for assigning objects in the plugin.
+- `viewer/`: 3D map. Run `build_regions.py --viewer DIR`, then `export_viewer.py DIR`.
+
 ## Underground
 
 - Each cave takes the region above its exterior entrance, looked up through its load door.
@@ -50,7 +61,7 @@ Textures and parallax only (decided 2026-12-26). Parallax adds surface depth (st
 
 ## Build order
 
-1. Region weight map from the game's cell and height data.
+1. Region weight map from the game's cell and height data. Done.
 2. Prototype: Aalto Travertine Terraces next to Yorgrim Basalt Badlands. White against near black is the hardest blend in the list.
 3. LOD for the prototype.
 4. Remaining regions, then underground.

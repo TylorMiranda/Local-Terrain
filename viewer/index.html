@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local Terrain region map</title>
+<meta name="claude:search" content="An interactive 3D relief map of Skyrim, Solstheim and the Forgotten Vale, split into 20 geological rock regions for the Local Terrain mod. Orbit and zoom the terrain, switch between region colors and stone, show the blend zones between regions, and click any spot for its cell, region mix and nearest place. Dark interface with a colored relief model.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141719;--panel:#1d2124;--line:#363c40;--ink:#eef1f0;--dim:#aab3b5;--hot:#e8b04a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 Jost,"Century Gothic",Futura,sans-serif;overflow:hidden}
+main{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;font-weight:600;line-height:1.1;margin:0 auto 0 0}
+button,label.chk{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,label.chk:hover{background:#272d31}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.seg{display:flex}.seg button+button{border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+input{accent-color:var(--hot);width:18px;height:18px;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1>Local Terrain region map</h1>
+<div class="seg" id="world" role="group" aria-label="Map"><button data-v="skyrim" aria-pressed="true">Skyrim</button><button data-v="solstheim" aria-pressed="false">Solstheim</button><button data-v="vale" aria-pressed="false">Forgotten Vale</button></div>
+<div class="seg" id="mode" role="group" aria-label="Surface"><button data-v="0" aria-pressed="true">Regions</button><button data-v="1" aria-pressed="false">Stone</button></div>
+<label class="chk"><input type="checkbox" id="blend" checked>Blend zones</label><label class="chk"><input type="checkbox" id="names" checked>Names</label></header>
+<style>
+#view{position:relative;overflow:hidden;touch-action:none;cursor:grab}#view:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+#tags span{position:absolute;left:0;top:0;font-size:14px;line-height:1.1;font-weight:500;text-align:center;width:130px;margin-left:-65px;pointer-events:none;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none}
+#hint{position:absolute;left:16px;bottom:12px;font-size:14px;color:var(--ink);text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
+</style>
+<div id="view"><div id="tags"></div><div id="msg">Loading terrain</div><div id="hint">Drag to turn. Right-drag or two fingers to move. Scroll to zoom. Click a spot for details.</div></div>
+<style>
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:14px 16px 24px}
+aside h2{font-size:18px;font-weight:600;margin:0 0 6px;line-height:1.2}aside p{margin:0 0 8px}
+#spot{padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--line);min-height:190px}.dim{color:var(--dim);font-size:15px}
+.mix{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px;margin:8px 0}.mix i{grid-column:1/-1;height:8px;display:block;margin-bottom:6px}
+#list button{width:100%;border:0;justify-content:flex-start;text-align:left;padding:4px 6px;line-height:1.2;font-size:15px}#list b{flex:none;width:16px;height:16px}
+#list h3{font-size:14px;font-weight:500;color:var(--dim);margin:12px 0 2px}
+@media(max-width:760px){main{grid-template:auto minmax(0,1fr) 34%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}header{padding:6px 10px;gap:6px}h1{width:100%;font-size:20px}button,label.chk{padding:0 10px;font-size:15px}#hint{display:none}#spot{min-height:0}#tags span{font-size:13px;width:100px;margin-left:-50px}}
+</style>
+<aside><div id="spot"></div><div id="list"></div></aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),view=$('view'),spot=$('spot'),el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+// region id -> map color, stone color (flat stand-in until that region's texture is built)
+const C={karth_canyonlands:['#c9732e','#9a7a5a'],druadach_karst:['#e6dc8a','#b9b8b0'],reach_badlands:['#c4452d','#84604a'],whiterun_plain:['#8fae3f','#7d776b'],redoran_escarpment:['#2f9a6b','#4c4d4f'],ilinalta_basin:['#5fb8d0','#6c756e'],jerall_piedmont:['#3a8a35','#74796c'],throat_nunatak:['#7da4e8','#a9b0b6'],rift_graben:['#e0a92c','#4e463c'],velothi_scarp:['#c45a8c','#85807c'],aalto_travertine:['#53ddc6','#cbbfa9'],yorgrim_basalt:['#8d55c9','#2c2a28'],haafingar_coast:['#2f7fbf','#a7a79f'],hjaalmarch_delta:['#a9cf68','#4b4a42'],winterhold_shelf:['#3f55d6','#76838f'],pale_moraine:['#6b5aa8','#8a8d8f'],dawnstar_orebelt:['#d14fc9','#5a5553'],solstheim_ashlands:['#d9705f','#5b5653'],moesring_range:['#4a6fe0','#3b434c'],vale_glacial_trough:['#9fc7dc','#b3bcc4']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),EX=1.6;
+let M,R,W=null,wname='skyrim',ren,scene,cam,mesh,pin,uni,T={x:0,y:0,z:0,r:60,a:-.0,b:.95},dirty=1;
+const img=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no(Error('Could not load '+s));i.src='data/'+s});
+const px=i=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)};
+const tex=(o,rep)=>{const t=o.data?new THREE.DataTexture(o.data,o.width,o.height,THREE.RGBAFormat):new THREE.Texture(o);t.flipY=!o.data;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8}t.needsUpdate=true;return t};
+async function load(n){
+ const m=M[n],[h,s,ix,wt]=await Promise.all(['height.png','shade.jpg','index.png','weight.png'].map(f=>img(n+'_'+f)));
+ const [x0,y0,x1,y1]=m.cells,w=x1-x0+1,d=y1-y0+1,H=px(h),I=px(ix),Q=px(wt),k=(m.hi-m.lo)/65535/4096,N=new Float32Array(H.width*H.height);
+ for(let i=0;i<N.length;i++)N[i]=(H.data[i*4]*256+H.data[i*4+1])*k*EX;
+ const reg=new Uint8Array(I.width*I.height*4),stone=new Uint8Array(reg.length),mask=new Uint8Array(reg.length),acc=R.map(()=>[0,0,0]);
+ for(let i=0,p=0;p<reg.length;i++,p+=4){const row=I.height-1-(i/I.width|0),q=(row*I.width+i%I.width)*4;let a=[0,0,0],b=[0,0,0],t=0,y=0,top=0;
+  for(let c=0;c<3;c++){const r=I.data[p+c],v=Q.data[p+c]/255;if(r>=R.length||!v)continue;for(let j=0;j<3;j++){a[j]+=R[r].m[j]*v;b[j]+=R[r].s[j]*v}if(R[r].id=='aalto_travertine')t+=v;if(R[r].id=='yorgrim_basalt')y+=v;if(!c)top=v;
+   if(c==0&&v>.8){acc[r][0]+=i%I.width;acc[r][1]+=i/I.width|0;acc[r][2]++}}
+  for(let j=0;j<3;j++){reg[q+j]=a[j];stone[q+j]=b[j]}reg[q+3]=stone[q+3]=mask[q+3]=255;mask[q]=t*255;mask[q+1]=y*255;mask[q+2]=Math.max(0,1-top)*255}
+ return{n,m,w,d,N,nw:H.width,nd:H.height,I,Q,shade:tex(s),reg:tex({data:reg,width:I.width,height:I.height}),stone:tex({data:stone,width:I.width,height:I.height}),mask:tex({data:mask,width:I.width,height:I.height}),acc}}
+const hAt=(x,z)=>{const u=Math.min(W.nw-1.001,Math.max(0,x/W.w*(W.nw-1))),v=Math.min(W.nd-1.001,Math.max(0,z/W.d*(W.nd-1))),i=u|0,j=v|0,f=u-i,g=v-j,o=j*W.nw+i;return(W.N[o]*(1-f)+W.N[o+1]*f)*(1-g)+(W.N[o+W.nw]*(1-f)+W.N[o+W.nw+1]*f)*g};
+const cache={};
+async function show(n){
+ wname=n;$('msg').textContent='Loading terrain';W=cache[n]||(cache[n]=await load(n));if(wname!=n)return;$('msg').textContent='';
+ if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
+ const g=new THREE.PlaneGeometry(W.w,W.d,W.nw-1,W.nd-1);g.rotateX(-Math.PI/2);g.translate(W.w/2,0,W.d/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,W.N[i]);g.computeBoundingSphere();
+ Object.assign(uni,{shade:{value:W.shade},reg:{value:W.reg},stone:{value:W.stone},mask:{value:W.mask},size:{value:new THREE.Vector2(W.w,W.d)}});
+ mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:uni,vertexShader:'varying vec2 u;varying float dist;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=-p.z;gl_Position=projectionMatrix*p;}',
+ fragmentShader:`uniform sampler2D shade,reg,stone,mask,ta,ty;uniform float mode,blend;uniform vec2 size;varying vec2 u;varying float dist;
+ void main(){vec4 s=texture2D(shade,u);vec3 m=texture2D(mask,u).rgb;vec2 c=u*size;vec3 col=texture2D(reg,u).rgb;
+ if(mode>.5){vec3 k=texture2D(stone,u).rgb;vec3 a=texture2D(ta,c*.9).rgb,b=texture2D(ty,c*.9).rgb;float nb=m.r+m.g;vec3 flat_=k;if(nb>.001){vec3 own=(a*m.r+b*m.g);vec3 rest=max(k-vec3(.796,.749,.663)*m.r-vec3(.172,.165,.157)*m.g,0.);flat_=own+rest;}col=flat_;}
+ float l=s.r*1.25;col*=l*.95+.12;col=mix(col,vec3(.10,.17,.22)+col*.12,s.g);
+ if(blend>.5){float z=smoothstep(.05,.10,m.b);float st=smoothstep(.42,.5,abs(fract((c.x+c.y)*1.6)-.5)*1.+.13);col=mix(col,mix(col*.72,vec3(1.),.78),z*st*(1.-s.g*.6));}
+ gl_FragColor=vec4(col,1.);}`}));scene.add(mesh);pin.visible=false;
+ home();list();info();dirty=1}
+function home(){Object.assign(T,{x:W.w/2,z:W.d*.55,r:Math.max(W.w*1.28/Math.min(1.35,cam.aspect||1),W.d*1.42),a:0,b:.98});T.y=hAt(T.x,T.z)}
+function draw(){requestAnimationFrame(draw);if(!dirty||!W)return;dirty=0;
+ T.b=Math.min(1.54,Math.max(.12,T.b));T.r=Math.min(W.w*2.6,Math.max(2.5,T.r));T.x=Math.min(W.w,Math.max(0,T.x));T.z=Math.min(W.d,Math.max(0,T.z));
+ const c=Math.cos(T.b)*T.r;cam.position.set(T.x+Math.sin(T.a)*c,T.y+Math.sin(T.b)*T.r,T.z+Math.cos(T.a)*c);cam.position.y=Math.max(cam.position.y,hAt(cam.position.x,cam.position.z)+.4);cam.near=T.r*.02;cam.far=T.r*8+W.w;cam.updateProjectionMatrix();cam.lookAt(T.x,T.y,T.z);pin.scale.setScalar(T.r/60);ren.render(scene,cam);
+ const vw=view.clientWidth,vh=view.clientHeight,used=[],v=new THREE.Vector3;for(const t of tags){v.set(t.x,t.y,t.z).project(cam);const X=(v.x+1)/2*vw,Y=(1-v.y)/2*vh,bad=!$('names').checked||v.z>1||X<30||X>vw-30||Y<16||Y>vh-16||used.some(q=>Math.abs(q[0]-X)<108&&Math.abs(q[1]-Y)<36);t.e.style.display=bad?'none':'';if(!bad){used.push([X,Y]);t.e.style.transform=`translate(${X}px,${Y-16}px)`}}}
+let tags=[];
+function list(){const L=$('list');L.textContent='';$('tags').textContent='';tags=[];let prov='';
+ R.forEach((r,i)=>{const a=W.acc[i];if(!a[2])return;const x=a[0]/a[2]/8,z=a[1]/a[2]/8;let bx=x,bz=z,best=1e9;for(let q=0;q<W.I.width*W.I.height;q+=13){if(W.I.data[q*4]==i&&W.Q.data[q*4]>240){const X=q%W.I.width/8,Z=(q/W.I.width|0)/8,e=hAt(X,Z),sea=W.m.sea==null?-1e9:(W.m.sea-W.m.lo)/4096*EX+.03,d=(X-x)**2+(Z-z)**2+(e<=sea?1e4:0);if(d<best){best=d;bx=X;bz=Z}}}
+  if(r.province!=prov){prov=r.province;L.append(el('h3','',prov))}
+  const b=el('button'),s=el('b');s.style.background=C[r.id][0];b.append(s,el('span','',r.name));b.onclick=()=>{Object.assign(T,{x:bx,z:bz,y:hAt(bx,bz),r:W.w*.22});info(bx,bz)};L.append(b);
+  const e=el('span','',r.name);$('tags').append(e);tags.push({x:bx,z:bz,y:hAt(bx,bz)+.6,e})})}
+function info(x,z){spot.textContent='';if(x==null){pin.visible=false;spot.append(el('h2','','20 stone regions, 150 m blends'),el('p','dim','Borders follow ridges, rivers and cliff bases in the game’s own height data. White stripes mark where two stones mix. Click the map or pick a region.'));return}
+ document.querySelector('aside').scrollTop=0;pin.position.set(x,hAt(x,z),z);pin.visible=true;dirty=1;const i=((Math.min(W.I.height-1,z*8|0))*W.I.width+Math.min(W.I.width-1,x*8|0))*4,mix=[0,1,2].map(c=>[R[W.I.data[i+c]],W.Q.data[i+c]/255]).filter(q=>q[0]&&q[1]>.01),r=mix[0][0],cx=W.m.cells[0]+(x|0),cy=W.m.cells[3]-(z|0);
+ let near='',bd=9;for(const k in W.m.names){const[a,b]=k.split(',').map(Number),d=Math.hypot(a-cx,b-cy);if(d<bd&&!/^POI|^Wild|DLC\dPOI/.test(W.m.names[k])){bd=d;near=W.m.names[k]}}
+ near=near.replace(/^DLC0?[12]|^cc[A-Z0-9]+/,'').replace(/(Exterior|Exteior|Ext)?\d*$/,'').replace(/([a-z])([A-Z])/g,'$1 $2');
+ const cap=t=>t[0].toUpperCase()+t.slice(1);spot.append(el('h2','',r.name),el('p','',cap(r.rock)+': '+r.surface+'. '+cap(r.color)+'.'));
+ if(mix.length>1){const g=el('div','mix');for(const[q,v]of mix){const b=el('i');b.style.cssText=`background:${C[q.id][0]};width:${v*100}%`;g.append(el('span','',q.name),el('span','',Math.round(v*100)+'%'),b)}spot.append(el('p','dim','Blend zone'),g)}
+ spot.append(el('p','dim',`Cell ${cx}, ${cy}`+(near?`. Near ${near}`:'')))}
+const P=new Map;let moved=0,last=null;
+const pan=(dx,dy)=>{const k=T.r/view.clientHeight*.9,c=Math.cos(T.a),s=Math.sin(T.a);T.x-=(dx*c+dy*s*1.2)*k;T.z-=(-dx*s+dy*c*1.2)*k;T.y+=(hAt(Math.min(W.w,Math.max(0,T.x)),Math.min(W.d,Math.max(0,T.z)))-T.y)*.15};
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)moved=0;last=null};
+view.onpointermove=e=>{const p=P.get(e.pointerId);if(!p||!W)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);dirty=1;
+ if(P.size>1){const[a,b]=[...P.values()],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];if(last){pan(n[0]-last[0],n[1]-last[1]);T.r*=last[2]/n[2]}last=n}else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{T.a-=dx*.006;T.b+=dy*.005}};
+view.onpointerup=view.onpointercancel=e=>{const one=P.size==1;P.delete(e.pointerId);last=null;if(!one||moved>6||e.type!='pointerup'||!W)return;
+ const b=view.getBoundingClientRect(),d=new THREE.Vector3((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,.5).unproject(cam).sub(cam.position).normalize(),q=cam.position.clone(),st=T.r*.004;
+ for(let i=0;i<2500;i++){q.addScaledVector(d,st);if(q.x>0&&q.z>0&&q.x<W.w&&q.z<W.d&&q.y<hAt(q.x,q.z)){info(q.x,q.z);break}}};
+view.oncontextmenu=e=>e.preventDefault();view.addEventListener('wheel',e=>{e.preventDefault();T.r*=Math.exp(Math.sign(e.deltaY)*.12);dirty=1},{passive:false});
+const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const c of $(id).children)c.setAttribute('aria-pressed',c==b);f(b.dataset.v)};
+seg('world',v=>show(v).catch(fail));seg('mode',v=>{uni.mode.value=+v;$('blend').checked=v=='0';uni.blend.value=v=='0'?1:0;dirty=1});$('blend').onchange=e=>{uni.blend.value=+e.target.checked;dirty=1};$('names').onchange=()=>dirty=1;
+const fail=e=>$('msg').textContent=e.message;
+(async()=>{M=await(await fetch('data/map.json')).json();R=M.regions.map(r=>({...r,m:rgb(C[r.id][0]),s:rgb(C[r.id][1])}));
+ ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setClearColor(0x141719);view.prepend(ren.domElement);scene=new THREE.Scene;cam=new THREE.PerspectiveCamera(42,1,.1,1000);
+ pin=new THREE.Group;const s=new THREE.Mesh(new THREE.SphereGeometry(.45,16,12),new THREE.MeshBasicMaterial({color:0xe8b04a})),l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.4,8),s.material);s.position.y=2.6;l.position.y=1.2;pin.add(s,l);pin.visible=false;scene.add(pin);
+ const[a,y]=await Promise.all(['tile_a.jpg','tile_y.jpg'].map(img));uni={mode:{value:0},blend:{value:1},ta:{value:tex(a,1)},ty:{value:tex(y,1)}};
+ const size=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;dirty=1});size.observe(view);const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;
+ await show('skyrim');draw()})().catch(fail)
+}</script></body></html>

@@ -5,9 +5,12 @@
 *.tiff
 *.exr
 *.png
+!/data/map/*.png
 *.7z
 *.zip
 *.bsa
 /source/
 /build/
 __pycache__/
+# Viewer data is rebuilt from the user's own game files
+/viewer/data/
