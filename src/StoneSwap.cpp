@@ -1,0 +1,214 @@
+#include "StoneSwap.h"
+
+#include "RegionMap.h"
+#include "Settings.h"
+
+namespace
+{
+	constexpr RE::FormID kTamriel = 0x3C;
+
+	struct Region
+	{
+		std::string id;
+		std::string folder;  // "localterrain\<id>.dds" marker used to spot our own textures
+		RE::NiPointer<RE::BSTextureSet> textures;
+		float uvScale{ 1.0f };
+	};
+
+	RegionMap map;
+	std::vector<Region> regions;  // same order as map.names; textures is null when that stone isn't installed
+	std::atomic_bool ready{ false };
+
+	std::atomic_uint32_t objects{ 0 }, surfaces{ 0 }, shared{ 0 }, failed{ 0 };
+
+	// "textures\pbr\landscape\mountains\MountainSlab02.dds" -> "mountainslab02"
+	std::string FileStem(const char* a_path)
+	{
+		std::string s = a_path ? a_path : "";
+		if (const auto slash = s.find_last_of("\\/"); slash != std::string::npos) {
+			s.erase(0, slash + 1);
+		}
+		if (const auto dot = s.find_last_of('.'); dot != std::string::npos) {
+			s.erase(dot);
+		}
+		std::ranges::transform(s, s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+		return s;
+	}
+
+	bool TextureExists(const std::string& a_path)
+	{
+		RE::BSResourceNiBinaryStream stream(a_path);
+		return stream.good();
+	}
+
+	const Region* RegionFor(RE::TESObjectREFR* a_ref)
+	{
+		auto world = a_ref->GetWorldspace();
+		// City worldspaces (Whiterun, Solitude...) share Tamriel's coordinates.
+		for (int i = 0; world && world->parentWorld && i < 8; ++i) {
+			world = world->parentWorld;
+		}
+		if (!world || world->GetFormID() != kTamriel) {
+			return nullptr;
+		}
+		const auto sample = map.At(a_ref->GetPositionX(), a_ref->GetPositionY());
+		if (!sample) {
+			return nullptr;
+		}
+		const auto pick = RegionMap::Pick(*sample, a_ref->GetFormID());
+		return pick < regions.size() && regions[pick].textures ? &regions[pick] : nullptr;
+	}
+
+	void SwapSurface(RE::BSGeometry* a_geometry, const Region& a_region)
+	{
+		using Flag = RE::BSShaderProperty::EShaderPropertyFlag8;
+		using Texture = RE::BSTextureSet::Texture;
+
+		const auto property = a_geometry->lightingShaderProp_cast();
+		const auto old = property ? static_cast<RE::BSLightingShaderMaterialBase*>(property->material) : nullptr;
+		if (!old || !old->textureSet) {
+			return;
+		}
+		const auto stem = FileStem(old->textureSet->GetTexturePath(Texture::kDiffuse));
+		const auto& stone = Settings::Get().stone;
+		if (std::ranges::find(stone, stem) == stone.end()) {
+			// Our own texture on an object that hasn't been processed means the engine shares this property between objects.
+			if (stem != a_region.id && std::ranges::any_of(regions, [&](const Region& r) { return r.id == stem; })) {
+				++shared;
+			} else {
+				return;
+			}
+		}
+
+		const bool parallax = Settings::Get().parallax;
+		const auto fresh = RE::BSLightingShaderMaterialBase::CreateMaterial(
+			parallax ? RE::BSShaderMaterial::Feature::kParallax : RE::BSShaderMaterial::Feature::kDefault);
+		if (!fresh) {
+			++failed;
+			return;
+		}
+		fresh->textureSetLock = 0;  // garbage here would spin the engine's texture load forever
+		fresh->CopyBaseMembers(old);
+
+		// True PBR (from PGPatcher and similar) reuses shader flags and specular fields for its own data. Undo that.
+		const bool wasPBR = property->flags.any(RE::BSShaderProperty::EShaderPropertyFlag::kMenuScreen);
+		if (wasPBR) {
+			fresh->specularColor = RE::NiColor(1.0f, 1.0f, 1.0f);
+			fresh->specularColorScale = 1.0f;
+			fresh->specularPower = 30.0f;
+			fresh->subSurfaceLightRolloff = 0.0f;
+			fresh->rimLightPower = 0.0f;
+			fresh->refractionPower = 0.0f;
+			fresh->materialAlpha = 1.0f;
+		}
+		fresh->ClearTextures();
+		fresh->OnLoadTextureSet(0, a_region.textures.get());
+		fresh->textureSet = a_region.textures;
+		for (auto i : { 0, 1 }) {
+			fresh->texCoordScale[i].x *= a_region.uvScale;
+			fresh->texCoordScale[i].y *= a_region.uvScale;
+		}
+
+		const bool good = fresh->diffuseTexture && fresh->normalTexture &&
+		                  (!parallax || static_cast<RE::BSLightingShaderMaterialParallax*>(fresh)->heightTexture);
+		if (good) {
+			property->SetMaterial(fresh, true);  // the engine keeps its own pooled copy
+			for (const auto flag : { Flag::kEnvMap, Flag::kParallaxOcclusion, Flag::kMultiLayerParallax, Flag::kGlowMap }) {
+				property->SetFlags(flag, false);
+			}
+			if (wasPBR) {
+				for (const auto flag : { Flag::kMenuScreen, Flag::kVertexLighting, Flag::kSoftLighting, Flag::kRimLighting,
+						 Flag::kBackLighting, Flag::kAnisotropicLighting, Flag::kEffectLighting, Flag::kFitSlope }) {
+					property->SetFlags(flag, false);
+				}
+			}
+			property->SetFlags(Flag::kParallax, parallax);
+			property->SetupGeometry(a_geometry);
+			property->FinishSetupGeometry(a_geometry);
+			++surfaces;
+		} else if (failed++ < 5) {
+			logs::error("textures for {} did not load", a_region.id);
+		}
+
+		const auto heap = RE::MemoryManager::GetSingleton()->GetThreadScrapHeap();
+		fresh->~BSLightingShaderMaterialBase();
+		heap->Deallocate(fresh);
+	}
+
+	void Process(RE::TESObjectREFR* a_ref, RE::NiAVObject* a_root)
+	{
+		const auto base = a_ref->GetBaseObject();
+		if (!base || !(base->Is(RE::FormType::Static) || base->Is(RE::FormType::MovableStatic))) {
+			return;
+		}
+		const auto region = RegionFor(a_ref);
+		if (!region) {
+			return;
+		}
+		const auto before = surfaces.load();
+		RE::BSVisit::TraverseScenegraphGeometries(a_root, [&](RE::BSGeometry* a_geometry) {
+			SwapSurface(a_geometry, *region);
+			return RE::BSVisit::BSVisitControl::kContinue;
+		});
+		if (surfaces.load() != before) {
+			if (const auto n = ++objects; n <= 5 || n % 500 == 0) {
+				logs::info("{} objects, {} surfaces changed ({} shared, {} failed). Last: {:08X} in {}", n, surfaces.load(), shared.load(),
+					failed.load(), a_ref->GetFormID(), region->id);
+			}
+		}
+	}
+
+	struct Load3D
+	{
+		static RE::NiAVObject* thunk(RE::TESObjectREFR* a_this, bool a_background)
+		{
+			const auto root = func(a_this, a_background);
+			if (root && ready) {
+				Process(a_this, root);
+			}
+			return root;
+		}
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+}
+
+void StoneSwap::Init()
+{
+	constexpr auto path = "Data/SKSE/Plugins/LocalTerrain/Tamriel.ltmap";
+	if (!map.Load(path)) {
+		logs::error("could not read {}", path);
+		return;
+	}
+	int installed = 0;
+	for (const auto& id : map.names) {
+		auto& region = regions.emplace_back();
+		region.id = id;
+		if (const auto it = Settings::Get().uvScale.find(id); it != Settings::Get().uvScale.end()) {
+			region.uvScale = it->second;
+		}
+		const auto stem = "textures\\LocalTerrain\\" + id;
+		if (!TextureExists(stem + ".dds")) {
+			continue;
+		}
+		const auto set = RE::BSShaderTextureSet::Create();
+		if (!set) {
+			continue;
+		}
+		using Texture = RE::BSTextureSet::Texture;
+		set->SetTexturePath(Texture::kDiffuse, (stem + ".dds").c_str());
+		set->SetTexturePath(Texture::kNormal, (stem + "_n.dds").c_str());
+		set->SetTexturePath(Texture::kHeight, (stem + "_p.dds").c_str());
+		region.textures = RE::NiPointer<RE::BSTextureSet>(set);
+		++installed;
+		logs::info("stone installed: {}", id);
+	}
+	logs::info("{} of {} regions have stone installed", installed, regions.size());
+	ready = installed > 0;
+}
+
+void StoneSwap::Install()
+{
+	REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_TESObjectREFR[0] };
+	Load3D::func = vtbl.write_vfunc(0x6A, Load3D::thunk);
+	logs::info("hooked TESObjectREFR::Load3D");
+}

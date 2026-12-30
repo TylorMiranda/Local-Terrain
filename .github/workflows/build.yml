@@ -1,0 +1,60 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "dist/**", "xmake.lua", "lib/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+      - name: Cache xmake packages
+        uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\AppData\Local\.xmake\packages
+          key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'lib/commonlibsse-ng/xmake.lua') }}
+      - name: Build
+        shell: pwsh
+        run: |
+          xmake config -y -m releasedbg --skyrim_vr=n 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE) { exit 1 }
+          xmake build -y -v LocalTerrain 2>&1 | Tee-Object -Append build.log
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item -Recurse dist/* release
+          Get-ChildItem -Recurse build -Include LocalTerrain.dll | Select-Object -First 1 | Copy-Item -Destination release/SKSE/Plugins
+          if (!(Test-Path release/SKSE/Plugins/LocalTerrain.dll)) { exit 1 }
+          Compress-Archive -Path release/* -DestinationPath LocalTerrain-plugin.zip
+          "${{ github.sha }}" | Out-File -Encoding ascii commit.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Local Terrain plugin (latest build, no textures)
+          body: "Automatic build from ${{ github.sha }}. Plugin only. Textures ship separately."
+          prerelease: true
+          files: |
+            LocalTerrain-plugin.zip
+            commit.txt
+      - name: Publish log on failure
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-log
+          name: Last failed build log
+          body: "From ${{ github.sha }}"
+          prerelease: true
+          files: build.log

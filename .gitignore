@@ -14,3 +14,6 @@
 __pycache__/
 # Viewer data is rebuilt from the user's own game files
 /viewer/data/
+build/
+.xmake/
+vsxmake*/
