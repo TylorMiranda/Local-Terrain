@@ -149,11 +149,13 @@ def height8(p):
     lo,hi=np.percentile(h[::16,::16],(.2,99.8)); return cv2.convertScaleAbs(cv2.subtract(h,float(lo)),alpha=255/(hi-lo))
 def write_dds(path,img,fmt):
     import etcpak
-    size=img.shape[0]; data=[]; m=img
+    size=img.shape[0]; data=[]; m=img; prm=None
+    if fmt==98:   # the default weights favour green, as for color. Normals need both axes equal
+        prm=etcpak.BC7CompressBlockParams(); prm.init_linear_weights(); prm.m_weights=[4,4,2,1]
     while True:
         n=m.shape[0]; q=m
         if n<4: q=np.ascontiguousarray(cv2.resize(m,(4,4),interpolation=cv2.INTER_NEAREST))
-        data.append(etcpak.compress_bc7(q.tobytes(),q.shape[1],q.shape[0],None) if fmt!=80 else etcpak.compress_bc4(q.tobytes(),q.shape[1],q.shape[0]))
+        data.append(etcpak.compress_bc7(q.tobytes(),q.shape[1],q.shape[0],prm) if fmt!=80 else etcpak.compress_bc4(q.tobytes(),q.shape[1],q.shape[0]))
         if n==1: break
         m=cv2.resize(m,(n//2,n//2),interpolation=cv2.INTER_AREA)
     bs=8 if fmt==80 else 16
