@@ -155,7 +155,8 @@ def write_dds(path,img,fmt):
     while True:
         n=m.shape[0]; q=m
         if n<4: q=np.ascontiguousarray(cv2.resize(m,(4,4),interpolation=cv2.INTER_NEAREST))
-        data.append(etcpak.compress_bc7(q.tobytes(),q.shape[1],q.shape[0],prm) if fmt!=80 else etcpak.compress_bc4(q.tobytes(),q.shape[1],q.shape[0]))
+        b,n4=q.tobytes(),q.shape[0]
+        data.append(etcpak.compress_bc4(b,n4,n4) if fmt==80 else etcpak.compress_bc3(b,n4,n4) if fmt==77 else etcpak.compress_bc7(b,n4,n4,prm))
         if n==1: break
         m=cv2.resize(m,(n//2,n//2),interpolation=cv2.INTER_AREA)
     bs=8 if fmt==80 else 16
@@ -163,6 +164,11 @@ def write_dds(path,img,fmt):
     hdr+=struct.pack("<2I4s5I",32,4,b"DX10",0,0,0,0,0)+struct.pack("<5I",0x401008,0,0,0,0)+struct.pack("<5I",fmt,3,0,1,0)
     assert len(hdr)==148
     with open(path,"wb") as f: f.write(hdr); [f.write(b) for b in data]
+def write_black_cube(path):
+    """1x1 black cube map: the engine needs something in the reflection slot"""
+    hdr=struct.pack("<4s7I44x",b"DDS ",124,0x100F,1,1,4,0,1)+struct.pack("<8I",32,0x41,0,32,0xFF0000,0xFF00,0xFF,0xFF000000)+struct.pack("<5I",0x1008,0xFE00,0,0,0)
+    assert len(hdr)==128
+    with open(path,"wb") as f: f.write(hdr+b"\0\0\0\xff"*6)
 def build(rid,a):
     asset,fn=SETS[rid]; f=fetch(asset,a.size,a.src); log(rid,"grade")
     h=height8(f["Displacement"]); d=cv2.imread(f["Diffuse"])
@@ -174,11 +180,14 @@ def build(rid,a):
     o=os.path.join(a.out,rid)
     log(rid,"compress diffuse"); write_dds(o+".dds",rgba(d,np.full_like(h,255)),99)
     log(rid,"compress normal"); write_dds(o+"_n.dds",rgba(n,gl),98)
-    log(rid,"compress height"); write_dds(o+"_p.dds",cv2.merge([h,h,h,h]),80)
+    # complex material mask: black with height in alpha. 0 and 255 would switch depth off for that pixel. Height is smooth, so half size loses nothing
+    log(rid,"compress height"); m=np.clip(cv2.resize(h,(a.size//2,)*2,interpolation=cv2.INTER_AREA),6,249); z=np.zeros_like(m)
+    write_dds(o+"_m.dds",cv2.merge([z,z,z,m]),77)
     return d,n,h
 if __name__=="__main__":
     p=argparse.ArgumentParser(); p.add_argument("regions",nargs="*"); p.add_argument("--size",type=int,default=8192)
     p.add_argument("--src",default="source"); p.add_argument("--out",default="build/textures/LocalTerrain"); p.add_argument("--no-dds",action="store_true")
     a=p.parse_args(); os.makedirs(a.src,exist_ok=True); os.makedirs(a.out,exist_ok=True)
+    if not a.no_dds: write_black_cube(os.path.join(a.out,"black_cube.dds"))
     for r in a.regions or SETS: build(r,a)
     log("done")

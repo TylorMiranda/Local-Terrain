@@ -10,7 +10,6 @@ namespace
 	struct Region
 	{
 		std::string id;
-		std::string folder;  // "localterrain\<id>.dds" marker used to spot our own textures
 		RE::NiPointer<RE::BSTextureSet> textures;
 		float uvScale{ 1.0f };
 	};
@@ -80,9 +79,11 @@ namespace
 			}
 		}
 
+		// Depth goes through "complex material": an environment map surface whose mask is black with height in its alpha.
+		// The plain parallax type would share a texture slot with Skyrim's projected snow, and mountains would lose their snow texture.
 		const bool parallax = Settings::Get().parallax;
 		const auto fresh = RE::BSLightingShaderMaterialBase::CreateMaterial(
-			parallax ? RE::BSShaderMaterial::Feature::kParallax : RE::BSShaderMaterial::Feature::kDefault);
+			parallax ? RE::BSShaderMaterial::Feature::kEnvironmentMap : RE::BSShaderMaterial::Feature::kDefault);
 		if (!fresh) {
 			++failed;
 			return;
@@ -109,11 +110,15 @@ namespace
 			fresh->texCoordScale[i].y *= a_region.uvScale;
 		}
 
-		const bool good = fresh->diffuseTexture && fresh->normalTexture &&
-		                  (!parallax || static_cast<RE::BSLightingShaderMaterialParallax*>(fresh)->heightTexture);
+		bool good = fresh->diffuseTexture && fresh->normalTexture;
+		if (parallax) {
+			const auto env = static_cast<RE::BSLightingShaderMaterialEnvmap*>(fresh);
+			env->envMapScale = 1.0f;
+			good = good && env->envTexture && env->envMaskTexture;
+		}
 		if (good) {
 			property->SetMaterial(fresh, true);  // the engine keeps its own pooled copy
-			for (const auto flag : { Flag::kEnvMap, Flag::kParallaxOcclusion, Flag::kMultiLayerParallax, Flag::kGlowMap }) {
+			for (const auto flag : { Flag::kParallax, Flag::kParallaxOcclusion, Flag::kMultiLayerParallax, Flag::kGlowMap }) {
 				property->SetFlags(flag, false);
 			}
 			if (wasPBR) {
@@ -122,7 +127,7 @@ namespace
 					property->SetFlags(flag, false);
 				}
 			}
-			property->SetFlags(Flag::kParallax, parallax);
+			property->SetFlags(Flag::kEnvMap, parallax);
 			property->SetupGeometry(a_geometry);
 			property->FinishSetupGeometry(a_geometry);
 			++surfaces;
@@ -197,7 +202,8 @@ void StoneSwap::Init()
 		using Texture = RE::BSTextureSet::Texture;
 		set->SetTexturePath(Texture::kDiffuse, (stem + ".dds").c_str());
 		set->SetTexturePath(Texture::kNormal, (stem + "_n.dds").c_str());
-		set->SetTexturePath(Texture::kHeight, (stem + "_p.dds").c_str());
+		set->SetTexturePath(Texture::kEnvironment, "textures\\LocalTerrain\\black_cube.dds");
+		set->SetTexturePath(Texture::kEnvironmentMask, (stem + "_m.dds").c_str());
 		region.textures = RE::NiPointer<RE::BSTextureSet>(set);
 		++installed;
 		logs::info("stone installed: {}", id);

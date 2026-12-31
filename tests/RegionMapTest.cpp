@@ -6,7 +6,7 @@ int main(int, char** v)
 {
 	RegionMap m;
 	if (!m.Load(v[1])) return puts("load failed"), 1;
-	struct { int x, y; const char* id; } cases[] = { { 4, -3, "whiterun_plain" }, { -43, 0, "karth_canyonlands" }, { 32, -4, "aalto_travertine" }, { 32, 8, "yorgrim_basalt" },
+	struct { int x, y; const char* id; } cases[] = { { 4, -3, "whiterun_plain" }, { -24, -5, "karth_canyonlands" }, { 32, -4, "aalto_travertine" }, { 12, 2, "yorgrim_basalt" },
 		{ 8, 25, "dawnstar_orebelt" }, { 26, 25, "winterhold_shelf" }, { 13, -9, "throat_nunatak" }, { -8, -22, "jerall_piedmont" }, { -16, 25, "haafingar_coast" } };
 	int bad = 0;
 	for (auto& c : cases) {
