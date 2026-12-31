@@ -32,17 +32,23 @@ static bool LocalTerrainMeshTV = false;
 static StochasticOffsets LocalTerrainMeshOffset = (StochasticOffsets)0;
 float LocalTerrainOwnHeight(SamplerState samp, float2 uv, float mip)
 {
+	float height;
 #		if defined(TERRAIN_VARIATION)
 	[branch] if (LocalTerrainMeshTV)
-		return StochasticHeightChannel(TexEnvMaskSampler, samp, uv, mip, 3, LocalTerrainMeshOffset);
+		height = StochasticHeightChannel(TexEnvMaskSampler, samp, uv, mip, 3, LocalTerrainMeshOffset);
+	else
 #		endif
-	return TexEnvMaskSampler.SampleLevel(samp, uv, mip).w;
+		height = TexEnvMaskSampler.SampleLevel(samp, uv, mip).w;
+	return height;
 }
 float EMParallaxCustomHeight(float2 uv, float mip)
 {
+	float height;
 	[branch] if (LocalTerrainMarching)
-		return LocalTerrain::Height(LocalTerrainOwnHeight(SampTerrainParallaxSampler, uv, mip), SampTerrainParallaxSampler, uv, mip);
-	return LocalTerrain::Height(LocalTerrainOwnHeight(SampEnvMaskSampler, uv, mip), SampEnvMaskSampler, uv, mip);
+		height = LocalTerrainOwnHeight(SampTerrainParallaxSampler, uv, mip);
+	else
+		height = LocalTerrainOwnHeight(SampEnvMaskSampler, uv, mip);
+	return LocalTerrain::Height(height, SampEnvMaskSampler, uv, mip);
 }
 #	endif
 ''')

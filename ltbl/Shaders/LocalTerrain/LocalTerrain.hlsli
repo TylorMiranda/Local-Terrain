@@ -16,7 +16,7 @@ namespace LocalTerrain
 
 	static const float CodeBase = 1000.0;
 	static const uint None = 31;
-	static const float OutcropAmount = 0.75;  // how far big outcrops and tongues reach across the border
+	static const float OutcropAmount = 1.1;  // how far big outcrops and tongues reach across the border
 	static const float ReliefAmount = 0.45;   // how much high rock wins over low rock
 	static const float EdgeSoftness = 0.10;
 

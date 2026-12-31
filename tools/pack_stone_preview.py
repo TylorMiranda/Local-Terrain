@@ -50,6 +50,9 @@ def nif(d):
             out.append((g(0,12).view("<f4")@R1.T*s0*s+t1,(g(o(4),3)/127.5-1)@R1.T,g(o(2),4).view("<f2")*np.array(us)+np.array(uo),g(o(6),3)/255.,np.frombuffer(d,np.uint16,nt*3,q.p+nv*vs)))
     vis(0,np.eye(3),np.zeros(3),1.); k=np.cumsum([0]+[len(x[0]) for x in out])
     return [np.concatenate([x[j] for x in out]).astype("<f4") for j in range(4)]+[np.concatenate([x[4].astype(int)+a for x,a in zip(out,k)]).astype("<u2")]
+def borders():
+    """real blend widths in meters, per pair of regions"""
+    b=json.load(open(os.path.join(HERE,"../data/map/borders.json"))); return [dict(a=e["a"],b=e["b"],w=e["width_m"][1]) for w in b.values() for e in w]
 b64=lambda b:base64.b64encode(b).decode()
 def jpg(img,q=90):
     return cv2.imencode(".jpg",img,[1,q])[1].tobytes()
@@ -63,7 +66,8 @@ if __name__=="__main__":
         v,n,u,c,i=nif(files[key(m)]); M[m.split("\\")[1]]=dict(name=f"{name} ({(v[:,2].max()-v[:,2].min())/70.03:.0f} m tall)",cut=cut,az=az,p=b64(v),n=b64(n),u=b64(u),c=b64(c),i=b64(i))
     reg=[dict(id=r["id"],name=r["name"],prov=q["name"],rock=r["rock"],surface=r["surface"],color=r["color"]) for q in json.load(open(os.path.join(HERE,"../data/regions.json")))["provinces"] for r in q["regions"]]
     for r in reg: r["rock"]=r["rock"].capitalize(); r["surface"]=r["surface"].capitalize()
-    open(os.path.join(D,"meshes.js"),"w").write("MESHES="+json.dumps(M)+";STONES="+json.dumps(reg))
+    bor=borders()
+    open(os.path.join(D,"meshes.js"),"w").write("MESHES="+json.dumps(M)+";STONES="+json.dumps(reg)+";BORDERS="+json.dumps(bor))
     for rid in [] if a.no_stone else a.regions or bt.SETS:
         o=types.SimpleNamespace(size=8192 if a.images else a.size,no_dds=True,src=a.src); d,n,h=bt.build(rid,o)
         rough=cv2.imread(bt.fetch(bt.SETS[rid][0],o.size,a.src)["Rough"],0)
