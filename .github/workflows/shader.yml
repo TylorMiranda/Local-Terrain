@@ -1,0 +1,32 @@
+name: shader
+
+on:
+  push:
+    branches: [main]
+    paths: ["ltbl/**", "tools/patch_ltbl.py", "tools/test_shader.py", ".github/workflows/shader.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: TylorMiranda/LTBL
+          ref: open-shaders
+          path: ltbl-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Patched file matches LTBL's newest version
+        shell: bash
+        run: |
+          python tools/patch_ltbl.py ltbl-src fresh.hlsl
+          diff -q --strip-trailing-cr <(tail -n +2 fresh.hlsl) <(tail -n +2 ltbl/Shaders/Lighting.hlsl)
+      - name: Compile
+        run: python tools/test_shader.py ltbl-src
