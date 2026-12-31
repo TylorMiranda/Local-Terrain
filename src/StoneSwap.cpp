@@ -1,5 +1,6 @@
 #include "StoneSwap.h"
 
+#include "Blend.h"
 #include "RegionMap.h"
 #include "Settings.h"
 
@@ -17,6 +18,13 @@ namespace
 	RegionMap map;
 	std::vector<Region> regions;  // same order as map.names; textures is null when that stone isn't installed
 	std::atomic_bool ready{ false };
+	bool blending{ false };
+
+	struct Choice
+	{
+		const Region* region{ nullptr };
+		std::uint32_t code{ 0 };  // stones for the blend shader, 0 when it is off
+	};
 
 	std::atomic_uint32_t objects{ 0 }, surfaces{ 0 }, shared{ 0 }, failed{ 0 };
 
@@ -40,7 +48,7 @@ namespace
 		return stream.good();
 	}
 
-	const Region* RegionFor(RE::TESObjectREFR* a_ref)
+	Choice Choose(RE::TESObjectREFR* a_ref)
 	{
 		auto world = a_ref->GetWorldspace();
 		// City worldspaces (Whiterun, Solitude...) share Tamriel's coordinates.
@@ -48,18 +56,42 @@ namespace
 			world = world->parentWorld;
 		}
 		if (!world || world->GetFormID() != kTamriel) {
-			return nullptr;
+			return {};
+		}
+		const auto usable = [](std::uint8_t a_id) { return a_id < regions.size() && regions[a_id].textures; };
+		if (blending) {
+			// Every region the object reaches into, strongest first. The shader works out who wins where.
+			const auto lo = a_ref->GetBoundMin(), hi = a_ref->GetBoundMax();
+			const float x = (std::max)(std::abs(lo.x), std::abs(hi.x)), y = (std::max)(std::abs(lo.y), std::abs(hi.y)), z = (std::max)(std::abs(lo.z), std::abs(hi.z));
+			const float radius = (std::min)(std::sqrt(x * x + y * y + z * z) * a_ref->GetScale(), 12000.0f);
+			const auto around = map.Around(a_ref->GetPositionX(), a_ref->GetPositionY(), radius);
+			if (around.empty() || !usable(around[0].first)) {
+				return {};
+			}
+			std::array ids{ static_cast<std::uint32_t>(around[0].first), Blend::kNone, Blend::kNone };
+			for (std::size_t i = 1, n = 1; i < around.size() && n < 3; ++i) {
+				if (around[i].second > 0.002f && usable(around[i].first)) {
+					ids[n++] = around[i].first;
+				}
+			}
+			for (std::size_t i = 1; i < 3; ++i) {
+				if (ids[i] != Blend::kNone) {
+					Blend::Require(ids[i], regions[ids[i]].textures.get());
+				}
+			}
+			return { &regions[ids[0]], Blend::Pack(ids[0], ids[1], ids[2]) };
 		}
 		const auto sample = map.At(a_ref->GetPositionX(), a_ref->GetPositionY());
 		if (!sample) {
-			return nullptr;
+			return {};
 		}
 		const auto pick = RegionMap::Pick(*sample, a_ref->GetFormID());
-		return pick < regions.size() && regions[pick].textures ? &regions[pick] : nullptr;
+		return usable(pick) ? Choice{ &regions[pick], 0 } : Choice{};
 	}
 
-	void SwapSurface(RE::BSGeometry* a_geometry, const Region& a_region)
+	void SwapSurface(RE::BSGeometry* a_geometry, const Choice& a_choice)
 	{
+		const Region& a_region = *a_choice.region;
 		using Flag = RE::BSShaderProperty::EShaderPropertyFlag8;
 		using Texture = RE::BSTextureSet::Texture;
 
@@ -113,7 +145,9 @@ namespace
 		bool good = fresh->diffuseTexture && fresh->normalTexture;
 		if (parallax) {
 			const auto env = static_cast<RE::BSLightingShaderMaterialEnvmap*>(fresh);
-			env->envMapScale = 1.0f;
+			env->envMapScale = a_choice.code ? Blend::kCodeBase + static_cast<float>(a_choice.code) : 1.0f;
+			// The engine pools equal materials. A sliver of difference it surely compares keeps different stone pairs apart.
+			fresh->specularPower += static_cast<float>(a_choice.code) * 2e-5f;
 			good = good && env->envTexture && env->envMaskTexture;
 		}
 		if (good) {
@@ -146,19 +180,19 @@ namespace
 		if (!base || !(base->Is(RE::FormType::Static) || base->Is(RE::FormType::MovableStatic))) {
 			return;
 		}
-		const auto region = RegionFor(a_ref);
-		if (!region) {
+		const auto choice = Choose(a_ref);
+		if (!choice.region) {
 			return;
 		}
 		const auto before = surfaces.load();
 		RE::BSVisit::TraverseScenegraphGeometries(a_root, [&](RE::BSGeometry* a_geometry) {
-			SwapSurface(a_geometry, *region);
+			SwapSurface(a_geometry, choice);
 			return RE::BSVisit::BSVisitControl::kContinue;
 		});
 		if (surfaces.load() != before) {
 			if (const auto n = ++objects; n <= 5 || n % 500 == 0) {
 				logs::info("{} objects, {} surfaces changed ({} shared, {} failed). Last: {:08X} in {}", n, surfaces.load(), shared.load(),
-					failed.load(), a_ref->GetFormID(), region->id);
+					failed.load(), a_ref->GetFormID(), choice.region->id);
 			}
 		}
 	}
@@ -209,6 +243,14 @@ void StoneSwap::Init()
 		logs::info("stone installed: {}", id);
 	}
 	logs::info("{} of {} regions have stone installed", installed, regions.size());
+	if (Settings::Get().blend && Settings::Get().parallax && installed > 1) {
+		blending = Blend::ShaderInstalled();
+		if (blending) {
+			Blend::Init(map);
+		} else {
+			logs::info("blend: LTBL's Lighting.hlsl with Local Terrain's changes is not active, so each object keeps one stone");
+		}
+	}
 	ready = installed > 0;
 }
 

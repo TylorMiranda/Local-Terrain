@@ -6,6 +6,7 @@
 #include <cstring>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 class RegionMap
@@ -70,6 +71,44 @@ public:
 			}
 		}
 		return a_sample.region[0];
+	}
+
+	// Total share of each region inside a square around a point, strongest first.
+	[[nodiscard]] std::vector<std::pair<std::uint8_t, float>> Around(float a_x, float a_y, float a_radius) const
+	{
+		std::array<float, 256> sum{};
+		float total = 0;
+		const int steps = (std::min)(static_cast<int>(a_radius / unitsPerPixel) + 1, 24);
+		for (int j = -steps; j <= steps; ++j) {
+			for (int i = -steps; i <= steps; ++i) {
+				const auto sample = At(a_x + a_radius * static_cast<float>(i) / static_cast<float>(steps), a_y + a_radius * static_cast<float>(j) / static_cast<float>(steps));
+				for (std::size_t k = 0; sample && k < 4; ++k) {
+					if (sample->region[k] != kNone) {
+						sum[sample->region[k]] += sample->weight[k];
+						total += sample->weight[k];
+					}
+				}
+			}
+		}
+		std::vector<std::pair<std::uint8_t, float>> result;
+		for (std::size_t i = 0; i < kNone; ++i) {
+			if (sum[i] > 0) {
+				result.emplace_back(static_cast<std::uint8_t>(i), sum[i] / total);
+			}
+		}
+		std::ranges::sort(result, [](const auto& a, const auto& b) { return a.second > b.second; });
+		return result;
+	}
+
+	// Pixels for the shader: ids and weights packed per texel, then one row with west, north and units per texel.
+	void Export(std::vector<std::uint32_t>& a_out, std::uint32_t& a_width, std::uint32_t& a_height) const
+	{
+		a_width = static_cast<std::uint32_t>(width);
+		a_height = static_cast<std::uint32_t>(height) + 1;
+		a_out.assign(static_cast<std::size_t>(a_width) * a_height * 2, 0);
+		std::memcpy(a_out.data(), pixels.data(), pixels.size() * sizeof(Sample));
+		const float info[3]{ static_cast<float>(west) * 4096.0f, static_cast<float>(north + 1) * 4096.0f, unitsPerPixel };
+		std::memcpy(a_out.data() + static_cast<std::size_t>(a_width) * height * 2, info, sizeof(info));
 	}
 
 	std::vector<std::string> names;

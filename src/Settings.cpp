@@ -49,6 +49,8 @@ void Settings::Load()
 			enabled = value != "0";
 		} else if (key == "bparallax") {
 			parallax = value != "0";
+		} else if (key == "bblend") {
+			blend = value != "0";
 		} else if (key == "sstonetextures") {
 			stone.clear();
 			for (std::size_t p = 0; p <= value.size();) {

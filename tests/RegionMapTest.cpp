@@ -2,6 +2,7 @@
 #include "RegionMap.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cmath>
 int main(int, char** v)
 {
 	RegionMap m;
@@ -19,6 +20,18 @@ int main(int, char** v)
 	for (std::uint32_t i = 0; i < 100000; ++i) ones += RegionMap::Pick(half, 0x10000 + i * 7) == 1;
 	printf("pick share %.3f, expected %.3f\n", ones / 1e5, 155 / 255.);
 	if (std::abs(ones / 1e5 - 155 / 255.) > .01 || m.At(1e9f, 0) || m.At(-1e9f, 0)) bad++;
+	auto a = m.Around(28.5f * 4096, 1.5f * 4096, 4000);
+	float t = 0;
+	for (auto& [id, share] : a) t += share, printf("around the Aalto border: %s %.2f\n", m.names[id].c_str(), share);
+	if (a.size() < 2 || std::abs(t - 1) > .001 || !std::is_sorted(a.begin(), a.end(), [](auto& x, auto& y) { return x.second > y.second; })) bad++;
+	std::vector<std::uint32_t> px;
+	std::uint32_t w = 0, h = 0;
+	m.Export(px, w, h);
+	float info[3];
+	std::memcpy(info, &px[size_t(w) * (h - 1) * 2], 12);
+	// read one spot the way the shader does
+	int tx = int((32.5f * 4096 - info[0]) / info[2]), ty = int((info[1] - -3.5f * 4096) / info[2]);
+	if (m.names[px[(size_t(ty) * w + tx) * 2] & 255] != "aalto_travertine") bad++, puts("exported map disagrees");
 	printf("%d failures\n", bad);
 	return bad;
 }

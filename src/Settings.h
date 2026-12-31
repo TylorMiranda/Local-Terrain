@@ -11,6 +11,7 @@ struct Settings
 
 	bool enabled{ true };
 	bool parallax{ true };
+	bool blend{ true };
 	std::vector<std::string> stone;                   // diffuse file names to replace, lower case, no extension
 	std::unordered_map<std::string, float> uvScale;   // region id -> texture repeats per original repeat
 };
