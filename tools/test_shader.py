@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Compile the patched Lighting.hlsl against an LTBL checkout with fxc, for every shader variant the blend can reach. Windows only.
-usage: test_shader.py LTBL_CHECKOUT [all]"""
+"""Compile the patched Lighting.hlsl against an Aetherius checkout with fxc, for every shader variant the blend can reach. Windows only.
+usage: test_shader.py AETHERIUS_CHECKOUT [all]"""
 import sys,os,shutil,glob,subprocess,yaml,concurrent.futures as cf
 repo=sys.argv[1]; here=os.path.join(os.path.dirname(os.path.abspath(__file__)),".."); W=os.path.abspath("shadertest")
 shutil.rmtree(W,ignore_errors=True); shutil.copytree(repo+"/package/Shaders",W)
 for d in glob.glob(repo+"/features/*/Shaders"): shutil.copytree(d,W,dirs_exist_ok=True)
-base=W+"/Lighting_original.hlsl"; shutil.copy(W+"/Lighting.hlsl",base); shutil.copytree(here+"/ltbl/Shaders",W,dirs_exist_ok=True)
+base=W+"/Lighting_original.hlsl"; shutil.copy(W+"/Lighting.hlsl",base); shutil.copytree(here+"/aetherius/Shaders",W,dirs_exist_ok=True)
 fxc=shutil.which("fxc") or sorted(glob.glob(r"C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe"))[-1]
 c=yaml.safe_load(open(repo+"/.github/configs/shader-validation.yaml"))
 ps=next(f for f in c["shaders"] if f["file"].startswith("Lighting"))["configs"]["PSHADER"]

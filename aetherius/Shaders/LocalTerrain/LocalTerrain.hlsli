@@ -2,7 +2,7 @@
 #define LOCAL_TERRAIN_HLSLI
 // Local Terrain: fades one region's stone into the next across a single object.
 // The plugin marks its materials by envmap scale (1000 + A + 32 B + 1024 C; the mask is black, so the scale has no visual effect)
-// and binds stones B and C. Stone A is the material's own texture set. Lighting.hlsl gets its calls from tools/patch_ltbl.py.
+// and binds stones B and C. Stone A is the material's own texture set. Lighting.hlsl gets its calls from tools/patch_aetherius.py.
 
 namespace LocalTerrain
 {

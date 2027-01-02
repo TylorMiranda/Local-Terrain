@@ -8,7 +8,7 @@ with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     with zipfile.ZipFile(plug) as p:
         for i in p.infolist():
             if not i.is_dir(): z.writestr("Core/"+i.filename.replace("\\","/"),p.read(i))
-    for f in["black_cube.dds"]+[r+s+".dds" for r in reg for s in("","_n","_m")]: z.write(T+f,"Core/textures/LocalTerrain/"+f)
-    for d,_,fs in os.walk(R+"/ltbl"):
-        for f in fs: p=os.path.join(d,f); z.write(p,"LTBL/"+os.path.relpath(p,R+"/ltbl").replace(os.sep,"/"))
+    for f in["black_cube.dds"]+[r+s+".dds" for r in reg for s in("","_n","_m")]: z.write(T+f,"Core/textures/landscape/rocks/LocalTerrain/"+f)
+    for d,_,fs in os.walk(R+"/aetherius"):
+        for f in fs: p=os.path.join(d,f); z.write(p,"Aetherius/"+os.path.relpath(p,R+"/aetherius").replace(os.sep,"/"))
     print(len(z.namelist()),"files")

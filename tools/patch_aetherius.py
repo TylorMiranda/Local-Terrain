@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Add the Local Terrain blend calls to LTBL's Lighting.hlsl. LTBL itself is not changed.
-usage: patch_ltbl.py LTBL_CHECKOUT OUT_FILE
-Every anchor must match exactly once. If LTBL changes one of those lines this stops instead of guessing."""
+"""Add the Local Terrain blend calls to Aetherius's Lighting.hlsl. Aetherius itself is not changed.
+usage: patch_aetherius.py AETHERIUS_CHECKOUT OUT_FILE
+Every anchor must match exactly once. If Aetherius changes one of those lines this stops instead of guessing."""
 import sys,subprocess
 repo,out=sys.argv[1:3]
 s=open(repo+"/package/Shaders/Lighting.hlsl",encoding="utf-8",newline="").read(); crlf="\r\n" in s; s=s.replace("\r\n","\n")
@@ -10,7 +10,7 @@ def after(anchor,new,before=False):
     global s
     n=s.count(anchor); assert n==1,f"anchor found {n} times, expected 1:\n{anchor}"
     s=s.replace(anchor,new+anchor if before else anchor+new)
-s=f"// Patched by Local Terrain (tools/patch_ltbl.py) from LTBL {rev}. Search LOCAL_TERRAIN for the changes.\n"+s
+s=f"// Patched by Local Terrain (tools/patch_aetherius.py) from Aetherius {rev}. Search LOCAL_TERRAIN for the changes.\n"+s
 after('''#	if defined(EMAT) && (defined(ENVMAP) || defined(MULTI_LAYER_PARALLAX) || defined(EYE))
 #		define EMAT_ENVMAP
 #	endif
@@ -27,7 +27,7 @@ after('''#	if defined(EMAT)
 ''','''
 #	if defined(LOCAL_TERRAIN)
 #		include "LocalTerrain/LocalTerrain.hlsli"
-static bool LocalTerrainMarching = true;  // LTBL traces depth with one sampler and shadows it with another. Keep both
+static bool LocalTerrainMarching = true;  // Aetherius traces depth with one sampler and shadows it with another. Keep both
 static bool LocalTerrainMeshTV = false;
 static StochasticOffsets LocalTerrainMeshOffset = (StochasticOffsets)0;
 float LocalTerrainOwnHeight(SamplerState samp, float2 uv, float mip)

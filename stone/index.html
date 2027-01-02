@@ -26,7 +26,7 @@ S.add(new THREE.HemisphereLight(0xc4d6ea,0x4a463f,.62));const sun=new THREE.Dire
 const G=new THREE.Mesh(new THREE.CircleGeometry(60000,48),new THREE.MeshStandardMaterial({color:0x3c3e3a,roughness:1}));G.receiveShadow=true;S.add(G);
 const b=(s,T)=>{const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new T(u.buffer)};
 const U={pd:{value:1},on:{value:0},cB:{value:null},nB:{value:null},hB:{value:null},ax:{value:new THREE.Vector4()},sd:{value:new THREE.Vector2(1,2)}};
-// Same math as ltbl/Shaders/LocalTerrain/LocalTerrain.hlsli. The region map is replaced by one straight border across the model.
+// Same math as aetherius/Shaders/LocalTerrain/LocalTerrain.hlsli. The region map is replaced by one straight border across the model.
 const GL=`uniform float pd,on;uniform sampler2D hm,cB,nB,hB;uniform vec4 ax;uniform vec2 sd;varying vec3 vW;
 bool la=false;vec2 lm=vec2(1,0),lp=vec2(1,0),lw=vec2(1,0),lo=vec2(.5);
 uint lhash(uvec3 v){uint h=v.x*0x8da6b343u^v.y*0xd8163841u^v.z*0xcb1ab31fu;h^=h>>15;h*=0x2c1b3c6du;h^=h>>12;h*=0x297a2d39u;return h^(h>>15);}

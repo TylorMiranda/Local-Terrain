@@ -9,14 +9,14 @@
 			<optionalFileGroups order="Explicit">
 				<group name="Which shader mod do you use?" type="SelectExactlyOne">
 					<plugins order="Explicit">
-						<plugin name="Let There Be Light (LTBL)">
+						<plugin name="Mundus Creations, Aetherius (formerly Let There Be Light)">
 							<description>Stones fade into each other across a single mountain.
 
-Made for LTBL 0.5.0. Local Terrain must win over LTBL: put it below LTBL in MO2's left list. The first launch recompiles some shaders.
+Made for Aetherius 0.5.2. Local Terrain must win over Aetherius: put it below Aetherius in MO2's left list. The first launch recompiles some shaders.
 
-Do not pick this with Open Shaders or Community Shaders. It replaces LTBL's own surface shader and would break theirs.</description>
+Do not pick this with Open Shaders or Community Shaders. It replaces Aetherius's own surface shader and would break theirs.</description>
 							<files>
-								<folder source="LTBL" destination="" priority="1" />
+								<folder source="Aetherius" destination="" priority="1" />
 							</files>
 							<typeDescriptor>
 								<dependencyType>

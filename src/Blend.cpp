@@ -140,7 +140,7 @@ namespace
 					views[i] = v;
 				}
 			}
-			// Slots no other pixel shader in LTBL or the game uses. Must match LocalTerrain.hlsli.
+			// Slots no other pixel shader in Aetherius or the game uses. Must match LocalTerrain.hlsli.
 			context->PSSetShaderResources(29, 1, &mapView);
 			context->PSSetShaderResources(32, 3, views[0].data());
 			context->PSSetShaderResources(100, 2, views[1].data());

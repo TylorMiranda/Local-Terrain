@@ -1,4 +1,4 @@
-// Patched by Local Terrain (tools/patch_ltbl.py) from LTBL 3775d94. Search LOCAL_TERRAIN for the changes.
+// Patched by Local Terrain (tools/patch_aetherius.py) from Aetherius ded88d65. Search LOCAL_TERRAIN for the changes.
 // SPDX-License-Identifier: MIT AND (LicenseRef-GPL-3.0-with-Modding-Exception WITH GPL-3.0-linking-source-exception)
 // Original code Copyright (c) 2022 Ilya Perapechka (MIT), modifications GPL-3.0 with Modding Exception (see EXCEPTIONS.md)
 #if defined(SKINNED) || defined(SKIN) || defined(FACEGEN) || defined(FACEGEN_RGB_TINT) || defined(EYE) || defined(HAIR)
@@ -1136,7 +1136,7 @@ float EMParallaxCustomHeight(float2 uv, float mip);
 
 #	if defined(LOCAL_TERRAIN)
 #		include "LocalTerrain/LocalTerrain.hlsli"
-static bool LocalTerrainMarching = true;  // LTBL traces depth with one sampler and shadows it with another. Keep both
+static bool LocalTerrainMarching = true;  // Aetherius traces depth with one sampler and shadows it with another. Keep both
 static bool LocalTerrainMeshTV = false;
 static StochasticOffsets LocalTerrainMeshOffset = (StochasticOffsets)0;
 float LocalTerrainOwnHeight(SamplerState samp, float2 uv, float mip)

@@ -17,6 +17,8 @@ namespace
 
 	RegionMap map;
 	std::vector<Region> regions;  // same order as map.names; textures is null when that stone isn't installed
+	// Aetherius reads surface type from words in the path: "landscape" and "rocks" make these stone.
+	const std::string kFolder = "textures\\landscape\\rocks\\LocalTerrain\\";
 	std::atomic_bool ready{ false };
 	bool blending{ false };
 
@@ -225,7 +227,7 @@ void StoneSwap::Init()
 		if (const auto it = Settings::Get().uvScale.find(id); it != Settings::Get().uvScale.end()) {
 			region.uvScale = it->second;
 		}
-		const auto stem = "textures\\LocalTerrain\\" + id;
+		const auto stem = kFolder + id;
 		if (!TextureExists(stem + ".dds")) {
 			continue;
 		}
@@ -236,7 +238,7 @@ void StoneSwap::Init()
 		using Texture = RE::BSTextureSet::Texture;
 		set->SetTexturePath(Texture::kDiffuse, (stem + ".dds").c_str());
 		set->SetTexturePath(Texture::kNormal, (stem + "_n.dds").c_str());
-		set->SetTexturePath(Texture::kEnvironment, "textures\\LocalTerrain\\black_cube.dds");
+		set->SetTexturePath(Texture::kEnvironment, (kFolder + "black_cube.dds").c_str());
 		set->SetTexturePath(Texture::kEnvironmentMask, (stem + "_m.dds").c_str());
 		region.textures = RE::NiPointer<RE::BSTextureSet>(set);
 		++installed;
@@ -248,7 +250,7 @@ void StoneSwap::Init()
 		if (blending) {
 			Blend::Init(map);
 		} else {
-			logs::info("blend: LTBL's Lighting.hlsl with Local Terrain's changes is not active, so each object keeps one stone");
+			logs::info("blend: Aetherius's Lighting.hlsl with Local Terrain's changes is not active, so each object keeps one stone");
 		}
 	}
 	ready = installed > 0;

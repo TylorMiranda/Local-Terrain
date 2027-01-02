@@ -3,7 +3,7 @@ name: shader
 on:
   push:
     branches: [main]
-    paths: ["ltbl/**", "tools/patch_ltbl.py", "tools/test_shader.py", ".github/workflows/shader.yml"]
+    paths: ["aetherius/**", "tools/patch_aetherius.py", "tools/test_shader.py", ".github/workflows/shader.yml"]
   workflow_dispatch:
 
 permissions:
@@ -12,21 +12,30 @@ permissions:
 jobs:
   compile:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # open-shaders is what Aetherius ships from. The others are unmerged work that changes the same file.
+        branch: [open-shaders, auto-pbr]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: TylorMiranda/LTBL
-          ref: open-shaders
-          path: ltbl-src
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - name: Patched file matches LTBL's newest version
-        shell: bash
+      - name: Get Aetherius
+        id: get
         run: |
-          python tools/patch_ltbl.py ltbl-src fresh.hlsl
-          diff -q --strip-trailing-cr <(tail -n +2 fresh.hlsl) <(tail -n +2 ltbl/Shaders/Lighting.hlsl)
+          if git clone -q --depth 1 --branch ${{ matrix.branch }} https://github.com/TylorMiranda/LTBL aetherius-src; then echo "found=1" >> "$GITHUB_OUTPUT"; else echo "branch is gone, nothing to check"; [ "${{ matrix.branch }}" != open-shaders ]; fi
+      - name: Patch it
+        if: steps.get.outputs.found
+        run: python tools/patch_aetherius.py aetherius-src fresh.hlsl
+      - name: Shipped file matches the newest version
+        if: steps.get.outputs.found && matrix.branch == 'open-shaders'
+        run: diff -q --strip-trailing-cr <(tail -n +2 fresh.hlsl) <(tail -n +2 aetherius/Shaders/Lighting.hlsl)
       - name: Compile
-        run: python tools/test_shader.py ltbl-src
+        if: steps.get.outputs.found
+        run: cp fresh.hlsl aetherius/Shaders/Lighting.hlsl && python tools/test_shader.py aetherius-src

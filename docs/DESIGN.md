@@ -67,10 +67,10 @@ Known limit: the mountain meshes turn the texture to follow each face. Level bed
 
 - The SKSE plugin (`src/`) swaps the stone on each mountain, cliff and rock as it loads, by position on the region map. No placed objects are edited.
 - Depth uses complex material: a black mask with height in alpha (`<region>_m.dds`, 4K). Plain parallax shares a texture slot with Skyrim's projected snow and would strip the snow texture.
-- **Blend shader** (`ltbl/`): for LTBL only, installed only with Local Terrain. `LocalTerrain.hlsli` holds the blend. `tools/patch_ltbl.py` adds the calls to LTBL's own `Lighting.hlsl`. LTBL is not changed. When LTBL changes that file, rerun the script; the `shader` workflow fails until the two match, and compiles every variant.
+- **Blend shader** (`aetherius/`): for Mundus Creations, Aetherius (formerly LTBL) only, installed only with Local Terrain. `LocalTerrain.hlsli` holds the blend. `tools/patch_aetherius.py` adds the calls to Aetherius's own `Lighting.hlsl`. Aetherius is not changed. When Aetherius changes that file, rerun the script; the `shader` workflow fails until the two match, and compiles every variant.
 - The plugin finds up to three regions each object reaches into and writes them into the material's envmap scale. The shader reads the region map per pixel, adds outcrop noise seeded per region (so neighbouring objects agree), and lets high rock win over low rock.
 - Without the patched shader, blending turns off by itself and each object keeps one stone, picked by odds in blend zones.
-- `tools/package.py` builds the installer (`fomod/`), which installs the shader only when LTBL is chosen.
+- `tools/package.py` builds the installer (`fomod/`), which installs the shader only when Aetherius is chosen.
 
 ## Underground
 
